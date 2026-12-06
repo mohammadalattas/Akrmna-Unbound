@@ -984,24 +984,42 @@ export function AkrmnaProvider({ children }: { children: React.ReactNode }) {
 
   // Code 4 Live Runtime Listener: ALIRADA_WIDGET_TRIGGER postMessage handler
   useEffect(() => {
+    const allowedOrigins = new Set<string>([
+      window.location.origin,
+      'https://alirada.com',
+      'https://www.alirada.com',
+    ]);
+    try {
+      const configuredUrl = new URL(state.adminConfig.aliradaLink);
+      if (configuredUrl.protocol === 'https:' || configuredUrl.protocol === 'http:') {
+        allowedOrigins.add(configuredUrl.origin);
+      }
+    } catch {
+      // Ignore invalid configured URL; default allowlist still applies
+    }
+
     const onMessage = (event: MessageEvent) => {
-      if (!event.data || event.data.type !== 'ALIRADA_WIDGET_TRIGGER') return;
-      const p = event.data.payload || {};
+      if (!allowedOrigins.has(event.origin)) return;
+      if (!event.data || typeof event.data !== 'object' || event.data.type !== 'ALIRADA_WIDGET_TRIGGER') return;
+      const p = (event.data.payload && typeof event.data.payload === 'object' ? event.data.payload : {}) as Record<
+        string,
+        unknown
+      >;
       if (!p.tx_id) return;
       void processAliradaTrigger({
-        tx_id: String(p.tx_id),
-        service_type: String(p.service_type || 'p2p_transfer'),
-        client_uid: String(p.client_uid || currentUserRef.current?.aliradaUid || ''),
-        target_uid: String(p.target_uid || ''),
-        points: Number(p.points || 0),
-        trigger_mode: String(p.trigger_mode || 'postMessage'),
-        redirect_url: String(p.redirect_url || ''),
-        client_info: typeof p.client_info === 'object' && p.client_info ? p.client_info : {},
+        tx_id: String(p.tx_id).slice(0, 128),
+        service_type: String(p.service_type || 'p2p_transfer').slice(0, 64),
+        client_uid: String(p.client_uid || currentUserRef.current?.aliradaUid || '').slice(0, 128),
+        target_uid: String(p.target_uid || '').slice(0, 128),
+        points: Number.isFinite(Number(p.points)) ? Number(p.points) : 0,
+        trigger_mode: String(p.trigger_mode || 'postMessage').slice(0, 64),
+        redirect_url: String(p.redirect_url || '').slice(0, 512),
+        client_info: typeof p.client_info === 'object' && p.client_info ? (p.client_info as Record<string, unknown>) : {},
       });
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [processAliradaTrigger]);
+  }, [processAliradaTrigger, state.adminConfig.aliradaLink]);
 
   const resetDemoData = useCallback(async () => {
     await seedShowcaseToFirestore(true);
