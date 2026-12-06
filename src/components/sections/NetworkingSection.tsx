@@ -16,6 +16,7 @@ import { useAkrmna } from '../../context/AkrmnaContext.tsx';
 import type { InterestRecord, NetworkingPost, QuizQuestion } from '../../types/akrmna.ts';
 import {
   type DateFilterPreset,
+  assetUrl,
   hasActivePlatformAccess,
   makeId,
   matchesDateFilter,
@@ -600,7 +601,7 @@ export function NetworkingSection() {
 
                 {post.imageUrl && (
                   <img
-                    src={post.imageUrl}
+                    src={assetUrl(post.imageUrl)}
                     alt={post.lookingFor}
                     referrerPolicy="no-referrer"
                     className="w-full h-44 object-cover rounded-lg border border-[#b58d3d]/25"

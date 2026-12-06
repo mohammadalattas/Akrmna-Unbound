@@ -22,6 +22,8 @@ import {
 import type { GameChallenge, GameQuest, Tournament } from '../../types/akrmna.ts';
 import {
   type DateFilterPreset,
+  apiUrl,
+  assetUrl,
   hasActivePlatformAccess,
   makeId,
   matchesDateFilter,
@@ -324,7 +326,7 @@ export function EntertainmentSection() {
     setTAiLoading(true);
     try {
       const pName = GAME_PILLARS.find((p) => p.id === tPillar)?.name || 'General';
-      const res = await fetch('/api/ai/tournament-feasibility', {
+      const res = await fetch(apiUrl('/api/ai/tournament-feasibility'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -335,9 +337,9 @@ export function EntertainmentSection() {
           desiredPrizePool: Number(tPrize) || 1500,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setBannerMessage(data.error || 'Failed to compute AI feasibility.');
+        setBannerMessage(data.error || 'AI feasibility service requires the Node server.');
       } else {
         setTFee(String(data.recommendedEntryFeeKaram ?? tFee));
         setTPrize(String(data.recommendedPrizePoolKaram ?? tPrize));
@@ -409,7 +411,7 @@ export function EntertainmentSection() {
         </div>
         <div className="lg:col-span-5 min-h-[180px]">
           <img
-            src="/src/assets/images/game_of_life_banner_1796518233255.jpg"
+            src={assetUrl('src/assets/images/game_of_life_banner_1796518233255.jpg')}
             alt="Akrmna Game of Life Courtyard"
             className="w-full h-full object-cover"
           />

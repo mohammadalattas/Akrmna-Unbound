@@ -17,7 +17,7 @@ import { useAkrmna } from '../../context/AkrmnaContext.tsx';
 import { AliradaWidgetButton } from '../AliradaWidgetButton.tsx';
 import { AI_SECTORS, PHYSICAL_SECTORS } from '../../data/seedData.ts';
 import type { AIFunction, PhysicalComponent, PhysicalGuide } from '../../types/akrmna.ts';
-import { hasActivePlatformAccess, makeId, safeHref } from '../../utils/akrmnaHelpers.ts';
+import { apiUrl, assetUrl, hasActivePlatformAccess, makeId, safeHref } from '../../utils/akrmnaHelpers.ts';
 
 export function TechnologySection() {
   const { state, currentUser, updateState, pushNotification, submitReport, setBannerMessage } = useAkrmna();
@@ -60,7 +60,7 @@ export function TechnologySection() {
   const [physTitle, setPhysTitle] = useState('');
   const [physSector, setPhysSector] = useState(PHYSICAL_SECTORS[20]);
   const [physDesc, setPhysDesc] = useState('');
-  const [physImg, setPhysImg] = useState('/src/assets/images/physical_engineering_guide_1796518233372.jpg');
+  const [physImg, setPhysImg] = useState('src/assets/images/physical_engineering_guide_1796518233372.jpg');
   const [physLocations, setPhysLocations] = useState('Dubai, UAE; Global Remote');
   const [physGuidePrice, setPhysGuidePrice] = useState('40');
   const [physProdPrice, setPhysProdPrice] = useState('450');
@@ -219,7 +219,7 @@ export function TechnologySection() {
   const handleExecuteFunction = async (fn: AIFunction) => {
     setExecLoadingId(fn.id);
     try {
-      const res = await fetch('/api/ai/execute-function', {
+      const res = await fetch(apiUrl('/api/ai/execute-function'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -231,9 +231,9 @@ export function TechnologySection() {
           inputPayload: execInputs[fn.id] ?? fn.sampleInput,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setExecOutputs((p) => ({ ...p, [fn.id]: `Error: ${data.error || 'Execution failed'}` }));
+        setExecOutputs((p) => ({ ...p, [fn.id]: `Error: ${data.error || 'Execution sandbox requires the Node server.'}` }));
       } else {
         setExecOutputs((p) => ({
           ...p,
@@ -882,7 +882,7 @@ export function TechnologySection() {
                 .map((guide) => (
                   <article key={guide.id} className="akrmna-gold-container rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
                     <div className="lg:col-span-5 min-h-[240px]">
-                      <img src={guide.imageUrl} alt={guide.title} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                      <img src={assetUrl(guide.imageUrl)} alt={guide.title} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                     </div>
                     <div className="lg:col-span-7 p-6 space-y-4 text-xs">
                       <div className="flex items-start justify-between gap-2">

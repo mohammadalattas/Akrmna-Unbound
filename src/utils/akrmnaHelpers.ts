@@ -19,6 +19,23 @@ export function safeHref(raw: string | undefined | null): string | null {
   }
 }
 
+export function assetUrl(rawUrl: string | undefined | null): string {
+  const trimmed = (rawUrl || '').trim();
+  if (!trimmed) return '';
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+  const cleanPath = trimmed.replace(/^\/+/, '');
+  if (base && cleanPath.startsWith(`${base.replace(/^\//, '')}/`)) {
+    return `/${cleanPath}`;
+  }
+  return `${base}/${cleanPath}`;
+}
+
+export function apiUrl(path: string): string {
+  const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
+  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;

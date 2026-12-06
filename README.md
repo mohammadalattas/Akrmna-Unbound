@@ -47,6 +47,14 @@ bun run build
 NODE_ENV=production npm start
 ```
 
+## Automatic Publishing (GitHub Pages)
+
+Pushing to `main` automatically runs type-checking, builds `dist/`, and publishes to GitHub Pages via `.github/workflows/ci.yml`.
+
+1. In your GitHub repository **Settings -> Secrets and variables -> Actions**, add the `VITE_GOOGLE_MAPS_API_KEY` and `VITE_FIREBASE_*` values from `.env.example`.
+2. In **Settings -> Pages**, ensure **Source** is set to **GitHub Actions** (the workflow also attempts to enable this automatically on the first push to `main`).
+3. Add your `https://<username>.github.io` domain to **Firebase Console -> Authentication -> Settings -> Authorized domains** and to your Google Maps / Firebase API key HTTP referrer restrictions.
+
 ## Firestore Security Rules
 
 Deploy `firestore.rules` to your Firebase project via the Firebase CLI before going live:

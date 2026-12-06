@@ -16,7 +16,7 @@ import {
 import { useAkrmna } from '../../context/AkrmnaContext.tsx';
 import { AliradaWidgetButton } from '../AliradaWidgetButton.tsx';
 import type { HealthBooking, HealthGuide } from '../../types/akrmna.ts';
-import { hasActivePlatformAccess, makeId, safeHref } from '../../utils/akrmnaHelpers.ts';
+import { assetUrl, hasActivePlatformAccess, makeId, safeHref } from '../../utils/akrmnaHelpers.ts';
 
 export function HealthcareSection() {
   const { state, currentUser, updateState, pushNotification, setBannerMessage } = useAkrmna();
@@ -339,7 +339,7 @@ export function HealthcareSection() {
         </div>
         <div className="lg:col-span-5 min-h-[180px]">
           <img
-            src="/src/assets/images/healthcare_editorial_1796518233575.jpg"
+            src={assetUrl('src/assets/images/healthcare_editorial_1796518233575.jpg')}
             alt="Akrmna Clinical Care"
             className="w-full h-full object-cover"
           />

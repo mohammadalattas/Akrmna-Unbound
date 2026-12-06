@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useAkrmna } from '../../context/AkrmnaContext.tsx';
 import type { DebateEntry, KnowledgeLesson, KnowledgeNode, LessonStep, QuizQuestion } from '../../types/akrmna.ts';
-import { hasActivePlatformAccess, makeId, safeHref } from '../../utils/akrmnaHelpers.ts';
+import { apiUrl, assetUrl, hasActivePlatformAccess, makeId, safeHref } from '../../utils/akrmnaHelpers.ts';
 
 const LEVEL_ORDER: KnowledgeNode['level'][] = ['reality', 'subject', 'category', 'thing', 'name'];
 
@@ -137,7 +137,7 @@ export function EducationSection() {
     }
     setAiLoading(true);
     try {
-      const res = await fetch('/api/ai/suggest-quiz', {
+      const res = await fetch(apiUrl('/api/ai/suggest-quiz'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -146,9 +146,9 @@ export function EducationSection() {
           existingQuestions: draftQuiz.map((q) => q.question),
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setBannerMessage(data.error || 'Failed to get AI quiz suggestion.');
+        setBannerMessage(data.error || 'AI suggestion service is only active when connected to the Node server.');
         return;
       }
       setAiSuggestion({
@@ -374,7 +374,7 @@ export function EducationSection() {
         </div>
         <div className="lg:col-span-5 min-h-[180px]">
           <img
-            src="/src/assets/images/tree_of_knowledge_1796518232631.jpg"
+            src={assetUrl('src/assets/images/tree_of_knowledge_1796518232631.jpg')}
             alt="Akrmna Tree of Knowledge"
             className="w-full h-full object-cover"
           />
@@ -595,7 +595,7 @@ export function EducationSection() {
                   <div key={step.id} className="akrmna-gold-subcard p-4 rounded-xl space-y-2">
                     <h4 className="font-bold text-sm">{step.title}</h4>
                     {step.imageUrl && (
-                      <img src={step.imageUrl} alt={step.title} referrerPolicy="no-referrer" className="w-full max-h-56 object-cover rounded-lg" />
+                      <img src={assetUrl(step.imageUrl)} alt={step.title} referrerPolicy="no-referrer" className="w-full max-h-56 object-cover rounded-lg" />
                     )}
                     <p className="text-sm leading-relaxed">{step.text}</p>
                     {safeLink && (
