@@ -7,7 +7,6 @@ coverage/
 .env*
 !.env.example
 firebase-applet-config.json
-data/
 .gmp_cache/
 DRAFT_firestore.rules
 security_spec.md
