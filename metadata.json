@@ -1,0 +1,6 @@
+{
+  "name": "Akrmna",
+  "description": "Akrmna — Unbound Parameters. A unified global platform for Networking, Education, Technology Infrastructure, Game of Life, and Healthcare.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

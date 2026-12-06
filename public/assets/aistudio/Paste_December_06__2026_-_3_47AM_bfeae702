@@ -1,0 +1,359 @@
+
+Akrmna - Unbound Parameters
+
+1- Networking
+Social - Akrmna Limitless 
+
+2- Education 
+Education - Akrmna Tree of Knowledge 
+
+3- Technology 
+Infrastructure - Akrmna Building
+
+4- Entertainment 
+Game of Life - Akrmna GG 
+
+5- Healthcare 
+Health Care - Health Tracker and Emergency and Doctor Booking 
+
+
+
+
+
+
+
+
+
+
+
+
+
+The Platform
+The Platform name is : Akrmna ( Cinzel bold Font)
+Slogan: Unbound Parameters
+This is imgur link of transparent borderless the Platform Logo :  https://imgur.com/6qNhvbO
+
+web app to be created app with view of the website 
+Design 
+Desktop view the collapsible sidebar in the left contain all the sections 
+And mobile view the navigation bar collapsible for all the section in the bottom
+The color of the platform background is white with muted golden highlights and containers and  in the dark theme the white background become dark natural gray and the muted golden highlights and containers stay the same 
+The text is black light background and white in the dark background the containers text colors stay the same 
+State of the art design 
+
+The first view is the google map and it’s right sided collapsible floating filters in the front page and the header contain the logo and the platform name and search and login and profile and language and platform theme toggle 
+
+The language of the platform is english translated by google page translator language selection of all languages from the language selector it’s modern look with cancelation button to get back to the default language.  
+
+1- Community : 
+(Networking)
+Interest Section
+Users can create a post by filling:
+I'm:
+[Input Field]
+Looking For:
+[Input Field]
+Scope:
+- Individual
+- City
+- Country
+- Global
+Optional Price:
+[Input Field]
+Optional Payment Method:
+[Input Field]
+Payment Type:
+- Free
+- One Time Payment
+- Installments
+- Auction
+Optional Obligation:
+[Input Field]
+If Installments is selected:
+Down Payment:
+[Input Field]
+Installment Amount:
+[Input Field]
+Installment Period:
+[Input Field]
+Additional Terms:
+[Input Field]
+If Auction is selected:
+Starting Price:
+[Input Field]
+Auction End Date:
+[Input Field]
+Under each post is an Interested button.
+When someone clicks Interested, they can send:
+Note:
+[Input Field]
+Optional Price Offer:
+[Input Field]
+Optional Payment Method:
+[Input Field]
+All interests can be viewed and managed.
+Users can respond to interests by:
+- Accept + Note
+- Reject + Note
+The sender's note and receiver's note are stored with the interest.
+Interest Tabs:
+Received
+- Received Waiting
+- Received Accepted
+- Received Rejected
+Sent
+- Sent Waiting
+- Sent Accepted
+- Sent Rejected
+Each interest record contains:
+- Interest Number
+- Sender Membership Number
+- Receiver Membership Number
+- Post Information
+- Sender Note
+- Receiver Note
+- Price Offer
+- Payment Method
+- Status
+- Date Created
+- Date Updated
+Users can delete any interest notification from their own account.
+Users may at any time:
+- Edit their interest note
+- Edit their price offer
+- Edit their payment method
+- Withdraw their interest
+- Resubmit their interest
+Post creators may at any time:
+- Change Accepted to Rejected
+- Change Rejected to Accepted
+- Change Waiting to Accepted
+- Change Waiting to Rejected
+- Return Accepted or Rejected interests to Waiting
+- Edit their response note
+The latest status is always the active status.
+Previous actions remain stored in the history log with timestamps.
+If an Obligation is specified in the post, all participants can see it before expressing interest.
+If no Obligation is specified, the post operates under general understanding between participants.
+_______________________________________________________
+Also Every Request in interest section 
+Include Text and Optional Video and Image and Links and Optional multi added quiz questions and each one can be reported to admin 
+Finally every request basic info will be on the front page map to be created 
+The User Profile will contain all their information resume and picture and requests and has recognition good or bad with comment people add with each recognition and the user can replay to those recognitions and also have a notification tab  
+The admin has users management block and unblock and freeze for a certain period or give subscription for a period and has delegation of his admin panel task and control the subscription fee and the Alirada Link and in case of admin absent the delegated members can vote among them who lead and take all the admin panel control until admin return and also manage report and deleting requests 
+______________________________________________
+
+
+Add user country and city in their profile 
+And add search by country or city or global 
+And make the card of the requests appear when you hover over it on the map 
+you can also search for people
+You can see the people who recognized you and the people who you recognized 
+and make sure the platform is cross platforms and devices of all sizes 
+Make Date Filters in on the map and search
+For both Interests and Votes:
+Today
+This Week
+This Month
+Custom Range
+add negotiate along side the accept and reject and pending as an optional choice by the requestor then if the responder activate it then the requester chat or send outcome if agreed by the responder until agreed on or rejected until the responder make a final decision and add the negotiation outcome with it  
+the interest is for relationship or personal or business or community
+_______________________________________________________________
+2- Education : 
+so what I want to do is to make a website with folders follow this same progression 
+Reality → Subjects → Categories → Things → Names
+ for everything in the world in each folder there's files people add like lessons and each lesson has assessment for lesson learned that give them a map of all knowledge in the front page and what they learned and what's remaining
+And to avoid miss information any inaccurate info people can comment in the miss info section and the owner of the course can reply and who get the most agreed between them will be as the correct information it’s like a debate section where everybody present the what they think is right 
+The debate mechanism 
+People can agree or disagree on what’s right between each corrector and the course owner vote and they both should add proof of their information 
+And who has other opinion about the same information can add it with their evidence in it 
+And it will be like a polls of accuracy what receive more vote will have the most accurate information based on people assessment of the evidence with it’s percentage score for more accuracy and other people can add comment with more evidence that support the opinion they vote for 
+All the participation can be one step as general guide or they can add more steps each steps has it’s own content will be text and optional video or image or link and each one can be reported
+The assessment is a self correction quiz of the added file must contain all the information when ever the file owner add a new information in the text the AI suggest a quiz question for it and they can add it or ask the AI to make a new suggestion until they get it right and when someone take the quiz it will be about all the information quiz and will give you your score after you finish it all and you can retake it again as in your first try you know all the answers with the self correction system 
+Everybody can make their own folder of reality and there’s folder of everybody’s reality 
+Which will make this website a database for AI and human knowledge 
+People can pick the courses they wanna take in their life time and count their progress in it with the knowledge map 
+It must contain 100,000 words or more 
+The platform has Search
+A global search bar that searches:
+Reality
+Subjects
+Categories
+Things
+Names
+Lessons
+Creators
+Each user account has Notifications
+Notify users when:
+Someone replies
+Someone challenges content
+A certificate is earned
+A course is updated
+A payout is sent
+Each user Certificates has this info
+Certificate Name
+Student Name
+Creator Name
+Completion Date
+Score
+Verification ID
+The platform Users Profiles
+Which will show all the certificate of the courses the users finish with their name and they must log in with their google account and add their picture and name and basic info and location and the courses files they added and the courses files they took and contact info and social link and personal branding with optional introduction video 
+3- Technology Building
+
+1- I want to build a platform called Akrmna Global Engineering Community for AGI for those sectors Generative Chat for code web and app and for Images and for videos and for informations and Humanized Robot and smart glasses and VR and Phones and computers and TV and cars and plans that are integrated with the platform  
+2- every categorized sector has a collaboration platform where developers add their functions code and it’s description in each of those sectors with a subscription plan for customers to use it with a trial period 
+3- the functions integration information for which device or machine or platform and in what code base must be added by the developers and client can search functions for the device and machine and code base that they have and developers can add administrative video of their functions when they publish it 
+4- the rating of the functions is how much it scores by calculating each function subscription and the client can cancel their subscription and it will be calculated and the most rated functions get in the top of the list and the functions 
+5- client can submit a review of the functions when they use the function in the trial period for clients and can report functions to be deleted to the admin panel as the admin can delete any functions and block developers 
+6- all the subscription of the client of functions will be added as total package deal to be paid monthly or yearly 
+
+
+—---------------------------------------------------
+1- the 5% of the subscription is Akrmna Service fee will be added to the subscription Package 
+2- the Get Started and publish functions and explore functions buttons are not working
+3- make client registration or developer registration and the admin panel as I describe to delete function or block developer and view clients report 
+—------------------------
+make the integration of the code source from our platform where there's a function store for every developer to add their code and be executed through our own platform every function the developer function is linked to the developers published function in their store
+
+—-------------------------------------------------------------------------------------------------------------------------
+
+Make Engineering Department for those products guide 
+Construction Buildings 
+Chips 
+Computers
+Phones
+TV
+VR 
+Cars
+Smart Glasses 
+Robots 
+Cars
+Planes 
+Other vehicles 
+Cleaning machines 
+Air conditioning 
+Bathroom products 
+Kentchin products
+Cabinets & desks 
+House products 
+Other products
+Engineering machines  
+Engineering tools 
+Engineering machines 
+raw materials sales 
+
+Where engineers add the pictures of every components design with it’s measurement and tell you what’s the tools and the materials need to make it and how to make it and how to add every component together in steps with cautious and warning of it’s creation process and and use and the price of every component and tools and material and where you can find it and add the price of it to buy the guide or to hire them to do it with their hiring price and they add the locations of where they serve to build the product and the guide incloud step by step customization process they can add videos or image or text to demonstrate every component build  
+
+And add for the clients if they want to buy the guide or the product or hire them options and the prices and image of the product and a description 
+
+—------------------------------------------------
+
+give example in the physical engineering department and make a registration of physical engineer
+—-------------------------------------
+Add packaging products and office supplies and Network Products 
+—-------
+just like the developer make physical engineering platform for who join as physical engineer to make their products guide or sell their product or get hired and the product guide is like a course building as the engineer customize the guide component by component with it's description and video and images and tell you how to assemble it together and the tools and materials needed and how much each thing cost
+—---------------------------------------------------------------------------------------------------
+
+Make developers can adapt a software technology by sending offer to other developers and period of the offer if got accepted it will be like a contract between them and then the name of the developers and who adapt them appear in the AI functions info that enable developers to make a better AI functionality 
+—-------------------------------------
+Add agriculture engineering products 
+
+
+4- Entertainment : 
+
+(The Game of Life) 
+Every body start from their locations on google map 
+1- Education to serve with what you learn and teach others to spread the knowledge of service and build and all other knowledge of the following categories.
+2- Serve resources so you get serve what you need have to serve other what they need
+3- build innovation to make it easier and fast to do things 
+4- Court make your order discussion between you so you don’t fight each other and agree on rules to be followed
+5- Laws Enforcement to fight the outlaws who abuse their power against other people will which was established in the court 
+6- social communication spread awareness of rules and enforcement and knowledge and services and buildings that was established and seek relation and entertainment to be active in the community 
+7- relation and multiply seek agreement for who offer relationship and multiply and expand the operation.
+8- Entertainment and Challenge for good mood that make you don’t turn numb that doesn’t feel which will make you not aware of what happen to you but if you are entertained and have challenge and in good mood your feeling become good 
+9- Strength the body and damage resistance you build body defence from any physical damage and strengthen your physical damage 
+10- worship to increase luck your mistake will be removed your good deeds will be doubled 
+
+
+Everybody make their experience time schedule based on those 10 pillars and add the place for it it can be:
+
+Private (where people invite others to do the task but it won’t gain them experience but they might get rewarded)
+Public Free (where public can participate who register first take the quest and they will get experience they might get rewarded but it’s free to participate)
+Public Paid (where public can participate who register first take the quest and they will get experience they might get rewarded but it’s paid to participate)
+This post can be done as an individual or as an entity as everybody can create and entities of their own and can post as individual also 
+To take the experience there’s attending quests and there’s online quest  if it’s attending you must stay in it’s location and click on it until the time of the experience finish if it’s online you can just start the quest online and when you finish the time required you get the experience and both attended quests and online while time is running in the end they take the quiz when the time is finished to make sure they really competed the experience.   
+Each one of the 10 pillars hours of experience in different level like beginner 10 hour to associate 100 hour to Manager 1000 hour to master 2000 hour to doctorate 3000 hour to leader 4000 hour to nobel 5000 hour 
+And who win all 10 pillars is legend rank = 50,000 hours
+who has more than one as multiple nobel rank they called generals until they finish all 10 nobel rank they become legend
+Higher ranks can create same rank or lower ranks quests and participate in their rank quests 
+Everybody start to work on one of those categories in his location in google map and each category has it’s own section to make it available for other you have to place what you work on on the map with time and reward and other can do the quest and gain XP and level up if it must be attended or online by location in google map or by timer in the time that’s indicated by the creator to verify the experience has been harness 
+Everybody can work in multiple categories but one at a moment  
+Everyone's work in a folder by their name connected to their profile to see all their files they make 
+And all the other people files they worked on as a quests of others 
+The people in the same rank can participate in any tournament or quest with the same or lower rank than they are 
+Each one of those categories put for vote by whom take those quests and rate it by good or bad recognition and people with the same rank or higher can challenge you to take all your quests down from the map if their rating of their quests was better rated and you can reject the challenge but if you are holding of a flag you must choose one challenge each month 
+And the most rated person of the district will be the district leader until another person challenge him and win and take the area flag after taking down all his quests 
+And the same with the city the most rated person has a flag when someone challenge him can take down his quests and take the flag the same with the country who is most rated in the country has a flag who challenge him take down his quests and take the flag then the global each country has it’s own flag but who hold the global flag must be the one who has the most rating until he get challenged and take down all his quests and the new one take the global flag 
+The challenge mechanism 
+You can choose how many category you want to challenge with so it doesn’t all come down if you lost and you can use as much as you want but when you surrender you keep the other categories quests in place or you can go all in and lose them all 
+user who hold flag must challenge at least once a month and if he hold it and sustain it for more than a month for example a year we going to see how many term he sustained the flag and put him in the leaderboard of that area like distinct leaderboard or city or country or global leaderboard terms 
+Taking Down The Quests what does it mean
+Means the quest must be edited and improved before reposting it 
+The Map: 
+Based front page on Google map have all the 10 pillar knowledge work body society spirit categorized types of mark user add and can hide and it has the name of who created them when you hover on the mark it shows the basic info of what the user add and has go to arrow button to get you to the what the people add on this mark and on the right side of the mark there’s floating collapsible filter by new or poplar and date and location and it show the destination between the location of the user and the target location or person. 
+The quests they add has reward and for how many person what are the level required and description and time schedule and anything related and they can add optional video in a video frame by a link or image or document or website links 
+If more than 1 person needed people can team up in it until they fulfill it’s need or be edited or adjusted by the poster 
+people profile 
+The name the picture location basic info and contacts and all the brief info about the marks the user add from the following categories with the go to arrow button and they can manage what they hide or delete or show to the people from it and recognition people comment good recognition or bad recognition with a comment and the user can reply on that recognition and can see all interaction people made with the user in the user profile notification tab with a message sent to his email that he is signed with google authentication to this platform and privately but admin can access their payment invoices
+User education certificate show in their profile and can add optional video in their profile in a video frame by a link 
+When people are noble in their field they can make tournament in that field or if they are noble in multiple fields by just add your tournament name and see all who does this exact competition or challenge in a list world wide and invite them to make this tournament happen with AI reward and prices and entry fee recommendation that’s mathematically feasible for the tournament globally or locally or nationally as the tournament can start with district then city then country then global and then the noble person can adjust any details and check it’s mathematical feasibility before he post it for people to join it and other to accept arrangers accept the plan as per stated and be part of the tournament arrangers. 
+
+Search by quest by user or by entity or by location today this week this month or specify the year also you can specify the month of the specified year and day also 
+
+Person Filter 
+And you can filter map by people to see what they have on the map under their name 
+On their profile 
+
+
+
+5- Health :  
+Certified doctors can add disease or condition treatment guide name by tagging 3 words maximum and tag also all the names and words of the symptoms or diagnosis and then add step by step guidance of the treatment and they can edit it later as they add it  with text and optional video and image and document and website links in each step they add
+And then the other certified doctors can agree or disagree if most of the certified doctors if they agree than it will be approved and what not approved will be as unverified treatment and does not show to the public only the certified doctors can see it and the vote is changeable 
+And who vote will appear in the log for what they voted so there will be no manipulation
+Then the public can browse this health guide by searching symptoms or name or condition or disease or treatment it self and they find it’s guide and save it in their healthcare profile which show them this guide and all the guide they saved 
+And for emergency the platform map has floating emergency button when you press it will appear all the emergency numbers of the area and you can share your location with them or anyone for you or for others and the shared location will only show your location in the google map and give them the direction from their location 
+And all the doctors have booking and consultation option they can edit and activate by their specialties and add the health guide linked from the health guide system that they provide and add their time for booking an appointment and consultation in chat with their prices or add if it’s paid for if it’s just need verification from the government. 
+As they have history of consultation and booking logs with whom they visited or purchased their service and the outcome of the visit or consultation they gave to them with the date and time  
+And so they can follow up with their patients 
+
+
+
+
+Users to Users Payment 
+Every players or user can add on his profile his own Store with their UID through the integrated Alirada Pay and they will have their customer names and UID  who Paid for their services in their Store but users must confirm the service delivery in alirada platform
+
+Admin & Platform fee 
+The platform fee To unlock those pillars creation or participation you must pay yearly 60 Karam paid through Alirada Pay 
+And user get 3 days trial for free each months after it they can read only but can’t participate or create until subscription 
+Admin can change the Alirada Pay account and admin can delegate his task to other users 
+And can add primary admin if he is inactive the delegated admins can elect on of them to be primary admin
+Users can report any participation and admin can see the report and can see who posted and reported the participation and can block and unblock users and can freeze their account for some time and can unlock and give free subscription from a specific date to a specific date for the selected users.
+
+Admin Email amrelyon@gmail.com
+
+The admin can adjust the payment method and subscription price 
+And add 4 codes 
+1- field of Alirada embedded JS SDK Payment widget button code to Pay platform fee p2p
+2- Field of Alirada embedded JS SDK Payment widget button code for User to Pay Other User p2p
+3- make another Alirada embedded JS SDK Payment widget button code for Alirada Service Log for The Game of Life Rewards and they can add the purchases button from user to pay other users as well in the second of the second widget 
+4- field of of listener code to the payment widget code to trigger our service or the users services 
+
+
+Note every user must have their own Alirada Universal Identification (UID) they issue it by signing in with alirada and then add it in their profile to make the payment of the platform and can pay each other through Alirada Pay  
+note those code of alirada payments only added by the admin
+
+___________________________________________________
+
+

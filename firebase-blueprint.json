@@ -1,0 +1,503 @@
+{
+  "entities": {
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global governance, payment method, annual subscription pricing, and 4 Admin-only Alirada SDK/listener snippets.",
+      "type": "object",
+      "properties": {
+        "primaryAdminEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "primaryAdminAbsent": { "type": "boolean" },
+        "actingPrimaryAdminId": { "type": "string", "maxLength": 128 },
+        "delegatedAdminIds": { "type": "array" },
+        "delegationVotes": { "type": "array" },
+        "paymentMethod": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "subscriptionPriceKaram": { "type": "number" },
+        "aliradaPayAccount": { "type": "string", "maxLength": 160 },
+        "aliradaLink": { "type": "string", "maxLength": 500 },
+        "aliradaWidgetPlatformFeeCode": { "type": "string", "maxLength": 8000 },
+        "aliradaWidgetUserP2PCode": { "type": "string", "maxLength": 8000 },
+        "aliradaWidgetGameLogCode": { "type": "string", "maxLength": 8000 },
+        "aliradaListenerCode": { "type": "string", "maxLength": 8000 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "primaryAdminEmail",
+        "primaryAdminAbsent",
+        "paymentMethod",
+        "subscriptionPriceKaram",
+        "aliradaPayAccount",
+        "aliradaLink",
+        "aliradaWidgetPlatformFeeCode",
+        "aliradaWidgetUserP2PCode",
+        "aliradaWidgetGameLogCode",
+        "aliradaListenerCode"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Delegated or primary admin membership record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["primary_admin", "delegated_admin"] },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "role", "grantedBy", "createdAt"]
+    },
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Private PII and subscription/health/store-order account state accessible strictly to the owner and admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "contactInfo": { "type": "string", "maxLength": 300 },
+        "aliradaUid": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "delegated_admin", "primary_admin"] },
+        "status": { "type": "string", "enum": ["active", "blocked", "frozen"] },
+        "frozenUntil": { "type": "string", "maxLength": 64 },
+        "trialStartedAt": { "type": "string", "maxLength": 64 },
+        "subscriptionExpiresAt": { "type": "string", "maxLength": 64 },
+        "freeGrantFrom": { "type": "string", "maxLength": 64 },
+        "freeGrantTo": { "type": "string", "maxLength": 64 },
+        "savedHealthGuideIds": { "type": "array" },
+        "healthVitals": { "type": "array" },
+        "storeOrders": { "type": "array" },
+        "lastPaymentTxId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "email", "aliradaUid", "role", "status", "trialStartedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public member card shown on the map, leaderboards, stores, and community sections.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "membershipNumber": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "avatarUrl": { "type": "string", "maxLength": 600 },
+        "country": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 120 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "bio": { "type": "string", "maxLength": 1200 },
+        "resume": { "type": "string", "maxLength": 4000 },
+        "personalBranding": { "type": "string", "maxLength": 400 },
+        "introVideoUrl": { "type": "string", "maxLength": 600 },
+        "socialLinks": { "type": "array" },
+        "aliradaUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "blocked", "frozen"] },
+        "isDoctor": { "type": "boolean" },
+        "isDeveloper": { "type": "boolean" },
+        "isPhysicalEngineer": { "type": "boolean" },
+        "pillarHours": { "type": "object" },
+        "storeItems": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "membershipNumber", "name", "country", "city", "lat", "lng", "aliradaUid", "status"]
+    },
+    "Recognition": {
+      "title": "Recognition",
+      "description": "Peer good/bad recognition comment with owner reply.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "fromUserId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "fromUserName": { "type": "string", "maxLength": 140 },
+        "toUserId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "toUserName": { "type": "string", "maxLength": 140 },
+        "sentiment": { "type": "string", "enum": ["good", "bad"] },
+        "comment": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "reply": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "fromUserId", "fromUserName", "toUserId", "toUserName", "sentiment", "comment", "createdAt"]
+    },
+    "PlatformNotification": {
+      "title": "PlatformNotification",
+      "description": "Private user notification record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["reply", "challenge", "certificate", "course_update", "payout", "interest", "admin"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "emailSentTo": { "type": "string", "maxLength": 200 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "userId", "type", "title", "message", "read", "createdAt"]
+    },
+    "NetworkingPost": {
+      "title": "NetworkingPost",
+      "description": "Structured Akrmna Limitless request post pinned to map.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "authorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 140 },
+        "membershipNumber": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "enum": ["relationship", "personal", "business", "community"] },
+        "iam": { "type": "string", "maxLength": 300 },
+        "lookingFor": { "type": "string", "maxLength": 400 },
+        "scope": { "type": "string", "enum": ["individual", "city", "country", "global"] },
+        "country": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 120 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "price": { "type": "string", "maxLength": 120 },
+        "paymentMethod": { "type": "string", "maxLength": 160 },
+        "paymentType": { "type": "string", "enum": ["free", "one_time", "installments", "auction"] },
+        "obligation": { "type": "string", "maxLength": 1000 },
+        "bids": { "type": "array" },
+        "text": { "type": "string", "maxLength": 4000 },
+        "videoUrl": { "type": "string", "maxLength": 600 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "linkUrl": { "type": "string", "maxLength": 600 },
+        "quizQuestions": { "type": "array" },
+        "hidden": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "authorId", "authorName", "category", "iam", "lookingFor", "scope", "paymentType", "hidden", "createdAt"]
+    },
+    "InterestRecord": {
+      "title": "InterestRecord",
+      "description": "Private escrow-ready interest & negotiation thread between sender and receiver.",
+      "type": "object",
+      "properties": {
+        "interestNumber": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "postId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 140 },
+        "receiverId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "receiverName": { "type": "string", "maxLength": 140 },
+        "status": { "type": "string", "enum": ["waiting", "accepted", "rejected", "negotiating"] },
+        "withdrawn": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["interestNumber", "postId", "senderId", "receiverId", "status", "createdAt", "updatedAt"]
+    },
+    "KnowledgeNode": {
+      "title": "KnowledgeNode",
+      "description": "Tree of Knowledge folder node.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "level": { "type": "string", "enum": ["reality", "subject", "category", "thing", "name"] },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "creatorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 140 },
+        "isPublicReality": { "type": "boolean" }
+      },
+      "required": ["id", "level", "name", "creatorId", "creatorName", "isPublicReality"]
+    },
+    "KnowledgeLesson": {
+      "title": "KnowledgeLesson",
+      "description": "Structured lesson with steps, quiz, and community accuracy debates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "nodeId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "creatorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 140 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "steps": { "type": "array" },
+        "quiz": { "type": "array" },
+        "debates": { "type": "array" },
+        "enrolledUserIds": { "type": "array" },
+        "completedBy": { "type": "array" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "nodeId", "title", "creatorId", "creatorName", "steps", "updatedAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Verified education certificate issued upon passing lesson assessment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "verificationId": { "type": "string", "maxLength": 64 },
+        "certificateName": { "type": "string", "maxLength": 240 },
+        "studentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 140 },
+        "creatorName": { "type": "string", "maxLength": 140 },
+        "completionDate": { "type": "string", "maxLength": 64 },
+        "score": { "type": "number" },
+        "lessonId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "verificationId", "certificateName", "studentId", "studentName", "score", "lessonId"]
+    },
+    "AIFunction": {
+      "title": "AIFunction",
+      "description": "Published executable AI function in the Technology Store.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "developerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "developerName": { "type": "string", "maxLength": 140 },
+        "sector": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "targetDevice": { "type": "string", "maxLength": 200 },
+        "codebase": { "type": "string", "maxLength": 160 },
+        "monthlyPriceKaram": { "type": "number" },
+        "yearlyPriceKaram": { "type": "number" },
+        "trialDays": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "developerId", "developerName", "sector", "name", "createdAt"]
+    },
+    "PhysicalGuide": {
+      "title": "PhysicalGuide",
+      "description": "Physical engineering component guide, finished product, or hiring listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "engineerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "engineerName": { "type": "string", "maxLength": 140 },
+        "sector": { "type": "string", "maxLength": 160 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "guidePrice": { "type": "number" },
+        "productPrice": { "type": "number" },
+        "hirePrice": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "engineerId", "engineerName", "sector", "title", "createdAt"]
+    },
+    "GameQuest": {
+      "title": "GameQuest",
+      "description": "Game of Life 10-pillar quest pinned to map.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "creatorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 140 },
+        "pillar": { "type": "number" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "visibility": { "type": "string", "enum": ["private", "public_free", "public_paid"] },
+        "attendanceMode": { "type": "string", "enum": ["attending", "online"] },
+        "hidden": { "type": "boolean" },
+        "takenDownForEdit": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "creatorId", "creatorName", "pillar", "title", "visibility", "attendanceMode", "createdAt"]
+    },
+    "GameChallenge": {
+      "title": "GameChallenge",
+      "description": "Game of Life flag/category challenge.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "challengerId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "targetUserId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "resolved"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "challengerId", "targetUserId", "status", "createdAt"]
+    },
+    "FlagLeaderboardEntry": {
+      "title": "FlagLeaderboardEntry",
+      "description": "District, city, country, or global flag holder record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "scope": { "type": "string", "enum": ["district", "city", "country", "global"] },
+        "areaName": { "type": "string", "maxLength": 140 },
+        "holderId": { "type": "string", "maxLength": 128 },
+        "holderName": { "type": "string", "maxLength": 140 },
+        "sustainedTermsMonths": { "type": "number" },
+        "ratingScore": { "type": "number" }
+      },
+      "required": ["id", "scope", "areaName", "holderId", "holderName"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Nobel tournament record with AI mathematical feasibility plan.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "creatorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 140 },
+        "name": { "type": "string", "maxLength": 200 },
+        "scope": { "type": "string", "enum": ["district", "city", "country", "global"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "creatorId", "creatorName", "name", "scope", "createdAt"]
+    },
+    "HealthGuide": {
+      "title": "HealthGuide",
+      "description": "Doctor-consensus clinical treatment guide with peer voting log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "doctorId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "doctorName": { "type": "string", "maxLength": 140 },
+        "conditionName": { "type": "string", "maxLength": 100 },
+        "symptomTags": { "type": "array" },
+        "steps": { "type": "array" },
+        "votes": { "type": "array" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "doctorId", "doctorName", "conditionName", "steps", "votes", "createdAt"]
+    },
+    "DoctorProfile": {
+      "title": "DoctorProfile",
+      "description": "Certified doctor booking schedule & specialties.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "userId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 140 },
+        "consultationPriceKaram": { "type": "number" },
+        "governmentVerifiedFree": { "type": "boolean" }
+      },
+      "required": ["id", "userId", "name"]
+    },
+    "HealthBooking": {
+      "title": "HealthBooking",
+      "description": "Private patient-doctor appointment or consultation thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "doctorUserId": { "type": "string", "maxLength": 128 },
+        "patientId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["scheduled", "completed"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "doctorId", "patientId", "status", "createdAt"]
+    },
+    "ReportRecord": {
+      "title": "ReportRecord",
+      "description": "Moderation report queue item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "reporterId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "targetOwnerId": { "type": "string", "maxLength": 128 },
+        "section": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "reporterId", "targetOwnerId", "section", "targetId", "status", "createdAt"]
+    },
+    "AliradaTransaction": {
+      "title": "AliradaTransaction",
+      "description": "Logged ALIRADA_WIDGET_TRIGGER payment or service-log event.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "tx_id": { "type": "string", "maxLength": 160 },
+        "service_type": { "type": "string", "maxLength": 80 },
+        "client_uid": { "type": "string", "maxLength": 128 },
+        "target_uid": { "type": "string", "maxLength": 128 },
+        "points": { "type": "number" },
+        "trigger_mode": { "type": "string", "maxLength": 80 },
+        "redirect_url": { "type": "string", "maxLength": 500 },
+        "actorUserId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "fulfilled": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tx_id", "service_type", "client_uid", "target_uid", "points", "actorUserId", "fulfilled", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Global platform settings (config & seedMeta). Only verified Admins may write."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Verified admin delegation documents."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "Private PII and subscription/vitals/orders per user (owner or admin read only)."
+    },
+    "/publicProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII public member profiles for map, stores, and community interaction."
+    },
+    "/recognitions/{recId}": {
+      "schema": { "$ref": "#/entities/Recognition" },
+      "description": "Member recognitions and replies."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/PlatformNotification" },
+      "description": "Private notifications restricted to recipient userId or admins."
+    },
+    "/networkingPosts/{postId}": {
+      "schema": { "$ref": "#/entities/NetworkingPost" },
+      "description": "Akrmna Limitless networking opportunities."
+    },
+    "/interests/{interestNumber}": {
+      "schema": { "$ref": "#/entities/InterestRecord" },
+      "description": "Private sender-receiver interest records and negotiation threads."
+    },
+    "/knowledgeNodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/KnowledgeNode" },
+      "description": "Tree of Knowledge hierarchy folders."
+    },
+    "/knowledgeLessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/KnowledgeLesson" },
+      "description": "Education lessons, quizzes, and peer evidence debates."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Issued completion certificates."
+    },
+    "/aiFunctions/{fnId}": {
+      "schema": { "$ref": "#/entities/AIFunction" },
+      "description": "AGI Function Store entries, subscriptions, reviews, and adaptation contracts."
+    },
+    "/physicalGuides/{guideId}": {
+      "schema": { "$ref": "#/entities/PhysicalGuide" },
+      "description": "Physical engineering component build guides and service orders."
+    },
+    "/gameQuests/{questId}": {
+      "schema": { "$ref": "#/entities/GameQuest" },
+      "description": "Game of Life 10-pillar quests."
+    },
+    "/gameChallenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/GameChallenge" },
+      "description": "Game of Life flag and category challenges."
+    },
+    "/flagLeaderboards/{flagId}": {
+      "schema": { "$ref": "#/entities/FlagLeaderboardEntry" },
+      "description": "District/City/Country/Global flag leaderboard."
+    },
+    "/tournaments/{trnId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Nobel tournaments."
+    },
+    "/healthGuides/{guideId}": {
+      "schema": { "$ref": "#/entities/HealthGuide" },
+      "description": "Peer-reviewed doctor clinical treatment guides."
+    },
+    "/doctors/{docId}": {
+      "schema": { "$ref": "#/entities/DoctorProfile" },
+      "description": "Certified doctor consultation schedules."
+    },
+    "/healthBookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/HealthBooking" },
+      "description": "Private clinical consultations and appointment history."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ReportRecord" },
+      "description": "Content moderation reports."
+    },
+    "/aliradaTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/AliradaTransaction" },
+      "description": "Verified Alirada Pay widget & listener settlement records."
+    }
+  }
+}

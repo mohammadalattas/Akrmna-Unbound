@@ -1,0 +1,1080 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 3: Hardened Global Helpers
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isPrimaryAdminEmail() {
+      return isSignedIn() &&
+        request.auth.token.email != null &&
+        request.auth.token.email.lower() == 'amrelyon@gmail.com';
+    }
+
+    function isPrimaryAuthority() {
+      return isPrimaryAdminEmail() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/platformSettings/config) &&
+        get(/databases/$(database)/documents/platformSettings/config).data.primaryAdminAbsent == true &&
+        get(/databases/$(database)/documents/platformSettings/config).data.actingPrimaryAdminId == request.auth.uid
+      );
+    }
+
+    function isAdmin() {
+      return isPrimaryAuthority() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isCertifiedDoctor() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.isDoctor == true;
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 4: Standalone Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidPlatformConfig(data) {
+      return data.keys().hasAll([
+        'primaryAdminEmail', 'primaryAdminAbsent', 'paymentMethod',
+        'subscriptionPriceKaram', 'aliradaPayAccount', 'aliradaLink',
+        'aliradaWidgetPlatformFeeCode', 'aliradaWidgetUserP2PCode',
+        'aliradaWidgetGameLogCode', 'aliradaListenerCode'
+      ]) && data.keys().hasOnly([
+        'primaryAdminEmail', 'primaryAdminAbsent', 'actingPrimaryAdminId',
+        'delegatedAdminIds', 'delegationVotes', 'paymentMethod',
+        'subscriptionPriceKaram', 'aliradaPayAccount', 'aliradaLink',
+        'aliradaWidgetPlatformFeeCode', 'aliradaWidgetUserP2PCode',
+        'aliradaWidgetGameLogCode', 'aliradaListenerCode', 'updatedAt'
+      ]) &&
+      data.primaryAdminEmail is string && data.primaryAdminEmail.size() >= 3 && data.primaryAdminEmail.size() <= 200 &&
+      data.primaryAdminAbsent is bool &&
+      data.paymentMethod is string && data.paymentMethod.size() >= 2 && data.paymentMethod.size() <= 160 &&
+      data.subscriptionPriceKaram is number && data.subscriptionPriceKaram >= 0 &&
+      data.aliradaPayAccount is string && data.aliradaPayAccount.size() <= 160 &&
+      data.aliradaLink is string && data.aliradaLink.size() <= 500 &&
+      data.aliradaWidgetPlatformFeeCode is string && data.aliradaWidgetPlatformFeeCode.size() <= 8000 &&
+      data.aliradaWidgetUserP2PCode is string && data.aliradaWidgetUserP2PCode.size() <= 8000 &&
+      data.aliradaWidgetGameLogCode is string && data.aliradaWidgetGameLogCode.size() <= 8000 &&
+      data.aliradaListenerCode is string && data.aliradaListenerCode.size() <= 8000 &&
+      (!('actingPrimaryAdminId' in data) || data.actingPrimaryAdminId == null || (data.actingPrimaryAdminId is string && data.actingPrimaryAdminId.size() <= 128)) &&
+      (!('delegatedAdminIds' in data) || (data.delegatedAdminIds is list && data.delegatedAdminIds.size() <= 100 && (data.delegatedAdminIds.size() == 0 || data.delegatedAdminIds[0] is string))) &&
+      (!('delegationVotes' in data) || (data.delegationVotes is list && data.delegationVotes.size() <= 100)) &&
+      (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidSeedMeta(data) {
+      return data.keys().hasAll(['seeded', 'seededAt']) &&
+        data.keys().hasOnly(['seeded', 'seededAt']) &&
+        data.seeded is bool &&
+        data.seededAt is string && data.seededAt.size() <= 64;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'role', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'role', 'grantedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.role in ['primary_admin', 'delegated_admin'] &&
+        data.grantedBy is string && data.grantedBy.size() <= 128 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidPrivateUser(data) {
+      return data.keys().hasAll(['id', 'email', 'aliradaUid', 'role', 'status', 'trialStartedAt']) &&
+        data.keys().hasOnly([
+          'id', 'email', 'contactInfo', 'aliradaUid', 'role', 'status',
+          'frozenUntil', 'trialStartedAt', 'subscriptionExpiresAt',
+          'freeGrantFrom', 'freeGrantTo', 'savedHealthGuideIds',
+          'healthVitals', 'storeOrders', 'lastPaymentTxId', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.aliradaUid is string && data.aliradaUid.size() <= 128 &&
+        data.role in ['user', 'delegated_admin', 'primary_admin'] &&
+        data.status in ['active', 'blocked', 'frozen'] &&
+        data.trialStartedAt is string && data.trialStartedAt.size() <= 64 &&
+        (!('contactInfo' in data) || (data.contactInfo is string && data.contactInfo.size() <= 300)) &&
+        (!('frozenUntil' in data) || data.frozenUntil == null || (data.frozenUntil is string && data.frozenUntil.size() <= 64)) &&
+        (!('subscriptionExpiresAt' in data) || data.subscriptionExpiresAt == null || (data.subscriptionExpiresAt is string && data.subscriptionExpiresAt.size() <= 64)) &&
+        (!('freeGrantFrom' in data) || data.freeGrantFrom == null || (data.freeGrantFrom is string && data.freeGrantFrom.size() <= 64)) &&
+        (!('freeGrantTo' in data) || data.freeGrantTo == null || (data.freeGrantTo is string && data.freeGrantTo.size() <= 64)) &&
+        (!('savedHealthGuideIds' in data) || (data.savedHealthGuideIds is list && data.savedHealthGuideIds.size() <= 200 && (data.savedHealthGuideIds.size() == 0 || data.savedHealthGuideIds[0] is string))) &&
+        (!('healthVitals' in data) || (data.healthVitals is list && data.healthVitals.size() <= 365)) &&
+        (!('storeOrders' in data) || (data.storeOrders is list && data.storeOrders.size() <= 200)) &&
+        (!('lastPaymentTxId' in data) || data.lastPaymentTxId == null || isValidId(data.lastPaymentTxId)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll([
+        'id', 'membershipNumber', 'name', 'country', 'city',
+        'lat', 'lng', 'aliradaUid', 'status'
+      ]) && data.keys().hasOnly([
+        'id', 'membershipNumber', 'name', 'avatarUrl', 'country', 'city',
+        'lat', 'lng', 'bio', 'resume', 'personalBranding', 'introVideoUrl',
+        'socialLinks', 'aliradaUid', 'status', 'isDoctor', 'isDeveloper',
+        'isPhysicalEngineer', 'pillarHours', 'storeItems', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.membershipNumber is string && data.membershipNumber.size() <= 64 &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+      data.country is string && data.country.size() <= 120 &&
+      data.city is string && data.city.size() <= 120 &&
+      data.lat is number && data.lng is number &&
+      data.aliradaUid is string && data.aliradaUid.size() <= 128 &&
+      data.status in ['active', 'blocked', 'frozen'] &&
+      (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 600)) &&
+      (!('bio' in data) || (data.bio is string && data.bio.size() <= 1200)) &&
+      (!('resume' in data) || (data.resume is string && data.resume.size() <= 4000)) &&
+      (!('personalBranding' in data) || (data.personalBranding is string && data.personalBranding.size() <= 400)) &&
+      (!('introVideoUrl' in data) || (data.introVideoUrl is string && data.introVideoUrl.size() <= 600)) &&
+      (!('socialLinks' in data) || (data.socialLinks is list && data.socialLinks.size() <= 20 && (data.socialLinks.size() == 0 || data.socialLinks[0] is string))) &&
+      (!('isDoctor' in data) || data.isDoctor is bool) &&
+      (!('isDeveloper' in data) || data.isDeveloper is bool) &&
+      (!('isPhysicalEngineer' in data) || data.isPhysicalEngineer is bool) &&
+      (!('pillarHours' in data) || data.pillarHours is map) &&
+      (!('storeItems' in data) || (data.storeItems is list && data.storeItems.size() <= 100)) &&
+      (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidStoreOrder(data) {
+      return data.keys().hasAll([
+        'id', 'sellerId', 'sellerName', 'itemId', 'itemTitle',
+        'buyerId', 'buyerName', 'buyerUid', 'amountKaram',
+        'deliveryConfirmed', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'sellerId', 'sellerName', 'itemId', 'itemTitle',
+        'buyerId', 'buyerName', 'buyerUid', 'amountKaram',
+        'deliveryConfirmed', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.sellerId) && isValidId(data.buyerId) &&
+      data.sellerName is string && data.sellerName.size() <= 140 &&
+      data.itemId is string && data.itemId.size() <= 128 &&
+      data.itemTitle is string && data.itemTitle.size() <= 200 &&
+      data.buyerName is string && data.buyerName.size() <= 140 &&
+      data.buyerUid is string && data.buyerUid.size() <= 128 &&
+      data.amountKaram is number && data.amountKaram >= 0 &&
+      data.deliveryConfirmed is bool &&
+      data.createdAt is string && data.createdAt.size() <= 64 &&
+      (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidRecognition(data) {
+      return data.keys().hasAll([
+        'id', 'fromUserId', 'fromUserName', 'toUserId', 'toUserName',
+        'sentiment', 'comment', 'reply', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'fromUserId', 'fromUserName', 'toUserId', 'toUserName',
+        'sentiment', 'comment', 'reply', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.fromUserId) && isValidId(data.toUserId) &&
+      data.fromUserName is string && data.fromUserName.size() <= 140 &&
+      data.toUserName is string && data.toUserName.size() <= 140 &&
+      data.sentiment in ['good', 'bad'] &&
+      data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 2000 &&
+      data.reply is string && data.reply.size() <= 2000 &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+        'id', 'userId', 'type', 'title', 'message', 'emailSentTo', 'read', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'userId', 'type', 'title', 'message', 'emailSentTo', 'read', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.userId) &&
+      data.type in ['reply', 'challenge', 'certificate', 'course_update', 'payout', 'interest', 'admin'] &&
+      data.title is string && data.title.size() <= 200 &&
+      data.message is string && data.message.size() <= 2000 &&
+      data.emailSentTo is string && data.emailSentTo.size() <= 200 &&
+      data.read is bool &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidNetworkingPost(data) {
+      return data.keys().hasAll([
+        'id', 'authorId', 'authorName', 'membershipNumber', 'category',
+        'iam', 'lookingFor', 'scope', 'country', 'city', 'lat', 'lng',
+        'price', 'paymentMethod', 'paymentType', 'obligation', 'bids',
+        'text', 'videoUrl', 'imageUrl', 'linkUrl', 'quizQuestions',
+        'hidden', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'authorId', 'authorName', 'membershipNumber', 'category',
+        'iam', 'lookingFor', 'scope', 'country', 'city', 'lat', 'lng',
+        'price', 'paymentMethod', 'paymentType', 'obligation',
+        'installments', 'auction', 'bids', 'text', 'videoUrl', 'imageUrl',
+        'linkUrl', 'quizQuestions', 'hidden', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.authorId) &&
+      data.authorName is string && data.authorName.size() <= 140 &&
+      data.membershipNumber is string && data.membershipNumber.size() <= 64 &&
+      data.category in ['relationship', 'personal', 'business', 'community'] &&
+      data.iam is string && data.iam.size() <= 300 &&
+      data.lookingFor is string && data.lookingFor.size() <= 400 &&
+      data.scope in ['individual', 'city', 'country', 'global'] &&
+      data.country is string && data.country.size() <= 120 &&
+      data.city is string && data.city.size() <= 120 &&
+      data.lat is number && data.lng is number &&
+      data.price is string && data.price.size() <= 120 &&
+      data.paymentMethod is string && data.paymentMethod.size() <= 160 &&
+      data.paymentType in ['free', 'one_time', 'installments', 'auction'] &&
+      data.obligation is string && data.obligation.size() <= 1000 &&
+      data.bids is list && data.bids.size() <= 100 &&
+      data.text is string && data.text.size() <= 4000 &&
+      data.videoUrl is string && data.videoUrl.size() <= 600 &&
+      data.imageUrl is string && data.imageUrl.size() <= 600 &&
+      data.linkUrl is string && data.linkUrl.size() <= 600 &&
+      data.quizQuestions is list && data.quizQuestions.size() <= 20 &&
+      data.hidden is bool &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidInterest(data) {
+      return data.keys().hasAll([
+        'interestNumber', 'postId', 'senderId', 'senderName', 'senderMembershipNumber',
+        'receiverId', 'receiverName', 'receiverMembershipNumber', 'postSummary',
+        'senderNote', 'receiverNote', 'priceOffer', 'paymentMethod', 'status',
+        'negotiateRequested', 'negotiationActivated', 'negotiationMessages',
+        'negotiationOutcome', 'withdrawn', 'deletedBySender', 'deletedByReceiver',
+        'createdAt', 'updatedAt', 'history'
+      ]) && data.keys().hasOnly([
+        'interestNumber', 'postId', 'senderId', 'senderName', 'senderMembershipNumber',
+        'receiverId', 'receiverName', 'receiverMembershipNumber', 'postSummary',
+        'senderNote', 'receiverNote', 'priceOffer', 'paymentMethod', 'status',
+        'negotiateRequested', 'negotiationActivated', 'negotiationMessages',
+        'negotiationOutcome', 'withdrawn', 'deletedBySender', 'deletedByReceiver',
+        'createdAt', 'updatedAt', 'history'
+      ]) &&
+      isValidId(data.interestNumber) &&
+      data.postId is string && data.postId.size() <= 128 &&
+      isValidId(data.senderId) && isValidId(data.receiverId) &&
+      data.senderName is string && data.senderName.size() <= 140 &&
+      data.senderMembershipNumber is string && data.senderMembershipNumber.size() <= 64 &&
+      data.receiverName is string && data.receiverName.size() <= 140 &&
+      data.receiverMembershipNumber is string && data.receiverMembershipNumber.size() <= 64 &&
+      data.postSummary is string && data.postSummary.size() <= 600 &&
+      data.senderNote is string && data.senderNote.size() <= 2000 &&
+      data.receiverNote is string && data.receiverNote.size() <= 2000 &&
+      data.priceOffer is string && data.priceOffer.size() <= 120 &&
+      data.paymentMethod is string && data.paymentMethod.size() <= 160 &&
+      data.status in ['waiting', 'accepted', 'rejected', 'negotiating'] &&
+      data.negotiateRequested is bool &&
+      data.negotiationActivated is bool &&
+      data.negotiationMessages is list && data.negotiationMessages.size() <= 100 &&
+      data.negotiationOutcome is string && data.negotiationOutcome.size() <= 1000 &&
+      data.withdrawn is bool &&
+      data.deletedBySender is bool &&
+      data.deletedByReceiver is bool &&
+      data.createdAt is string && data.createdAt.size() <= 64 &&
+      data.updatedAt is string && data.updatedAt.size() <= 64 &&
+      data.history is list && data.history.size() <= 100;
+    }
+
+    function isValidKnowledgeNode(data) {
+      return data.keys().hasAll([
+        'id', 'level', 'parentId', 'name', 'creatorId', 'creatorName', 'isPublicReality'
+      ]) && data.keys().hasOnly([
+        'id', 'level', 'parentId', 'name', 'creatorId', 'creatorName', 'isPublicReality'
+      ]) &&
+      isValidId(data.id) &&
+      data.level in ['reality', 'subject', 'category', 'thing', 'name'] &&
+      (data.parentId == null || (data.parentId is string && data.parentId.size() <= 128)) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+      isValidId(data.creatorId) &&
+      data.creatorName is string && data.creatorName.size() <= 140 &&
+      data.isPublicReality is bool;
+    }
+
+    function isValidKnowledgeLesson(data) {
+      return data.keys().hasAll([
+        'id', 'nodeId', 'title', 'creatorId', 'creatorName', 'lat', 'lng',
+        'steps', 'quiz', 'debates', 'enrolledUserIds', 'completedBy', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'id', 'nodeId', 'title', 'creatorId', 'creatorName', 'lat', 'lng',
+        'steps', 'quiz', 'debates', 'enrolledUserIds', 'completedBy', 'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.nodeId is string && data.nodeId.size() <= 128 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 240 &&
+      isValidId(data.creatorId) &&
+      data.creatorName is string && data.creatorName.size() <= 140 &&
+      data.lat is number && data.lng is number &&
+      data.steps is list && data.steps.size() <= 50 &&
+      data.quiz is list && data.quiz.size() <= 50 &&
+      data.debates is list && data.debates.size() <= 100 &&
+      data.enrolledUserIds is list && data.enrolledUserIds.size() <= 500 &&
+      (data.enrolledUserIds.size() == 0 || data.enrolledUserIds[0] is string) &&
+      data.completedBy is list && data.completedBy.size() <= 500 &&
+      data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidCertificate(data) {
+      return data.keys().hasAll([
+        'id', 'verificationId', 'certificateName', 'studentId', 'studentName',
+        'creatorName', 'completionDate', 'score', 'lessonId'
+      ]) && data.keys().hasOnly([
+        'id', 'verificationId', 'certificateName', 'studentId', 'studentName',
+        'creatorName', 'completionDate', 'score', 'lessonId'
+      ]) &&
+      isValidId(data.id) &&
+      data.verificationId is string && data.verificationId.size() <= 64 &&
+      data.certificateName is string && data.certificateName.size() <= 240 &&
+      isValidId(data.studentId) &&
+      data.studentName is string && data.studentName.size() <= 140 &&
+      data.creatorName is string && data.creatorName.size() <= 140 &&
+      data.completionDate is string && data.completionDate.size() <= 64 &&
+      data.score is number && data.score >= 0 && data.score <= 100 &&
+      data.lessonId is string && data.lessonId.size() <= 128;
+    }
+
+    function isValidAIFunction(data) {
+      return data.keys().hasAll([
+        'id', 'developerId', 'developerName', 'sector', 'name', 'description',
+        'targetDevice', 'codebase', 'demoVideoUrl', 'sourceCode', 'sampleInput',
+        'monthlyPriceKaram', 'yearlyPriceKaram', 'trialDays', 'lat', 'lng',
+        'subscribers', 'reviews', 'adaptationContracts', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'developerId', 'developerName', 'sector', 'name', 'description',
+        'targetDevice', 'codebase', 'demoVideoUrl', 'sourceCode', 'sampleInput',
+        'monthlyPriceKaram', 'yearlyPriceKaram', 'trialDays', 'lat', 'lng',
+        'subscribers', 'reviews', 'adaptationContracts', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.developerId) &&
+      data.developerName is string && data.developerName.size() <= 140 &&
+      data.sector is string && data.sector.size() <= 160 &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+      data.description is string && data.description.size() <= 2000 &&
+      data.targetDevice is string && data.targetDevice.size() <= 200 &&
+      data.codebase is string && data.codebase.size() <= 160 &&
+      data.demoVideoUrl is string && data.demoVideoUrl.size() <= 600 &&
+      data.sourceCode is string && data.sourceCode.size() <= 12000 &&
+      data.sampleInput is string && data.sampleInput.size() <= 2000 &&
+      data.monthlyPriceKaram is number && data.yearlyPriceKaram is number && data.trialDays is number &&
+      data.lat is number && data.lng is number &&
+      data.subscribers is list && data.subscribers.size() <= 500 &&
+      data.reviews is list && data.reviews.size() <= 200 &&
+      data.adaptationContracts is list && data.adaptationContracts.size() <= 100 &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidPhysicalGuide(data) {
+      return data.keys().hasAll([
+        'id', 'engineerId', 'engineerName', 'sector', 'title', 'description',
+        'imageUrl', 'serviceLocations', 'lat', 'lng', 'guidePrice',
+        'productPrice', 'hirePrice', 'components', 'orders', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'engineerId', 'engineerName', 'sector', 'title', 'description',
+        'imageUrl', 'serviceLocations', 'lat', 'lng', 'guidePrice',
+        'productPrice', 'hirePrice', 'components', 'orders', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.engineerId) &&
+      data.engineerName is string && data.engineerName.size() <= 140 &&
+      data.sector is string && data.sector.size() <= 160 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      data.description is string && data.description.size() <= 2000 &&
+      data.imageUrl is string && data.imageUrl.size() <= 600 &&
+      data.serviceLocations is list && data.serviceLocations.size() <= 50 &&
+      (data.serviceLocations.size() == 0 || data.serviceLocations[0] is string) &&
+      data.lat is number && data.lng is number &&
+      data.guidePrice is number && data.productPrice is number && data.hirePrice is number &&
+      data.components is list && data.components.size() <= 50 &&
+      data.orders is list && data.orders.size() <= 200 &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidGameQuest(data) {
+      return data.keys().hasAll([
+        'id', 'creatorId', 'creatorName', 'entityName', 'pillar', 'title',
+        'description', 'visibility', 'priceKaram', 'reward', 'attendanceMode',
+        'durationMinutes', 'requiredRank', 'maxParticipants', 'participants',
+        'lat', 'lng', 'country', 'city', 'district', 'scheduleDate',
+        'videoUrl', 'imageUrl', 'documentUrl', 'linkUrl', 'quiz', 'votes',
+        'hidden', 'takenDownForEdit', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'creatorId', 'creatorName', 'entityName', 'pillar', 'title',
+        'description', 'visibility', 'priceKaram', 'reward', 'attendanceMode',
+        'durationMinutes', 'requiredRank', 'maxParticipants', 'participants',
+        'lat', 'lng', 'country', 'city', 'district', 'scheduleDate',
+        'videoUrl', 'imageUrl', 'documentUrl', 'linkUrl', 'quiz', 'votes',
+        'hidden', 'takenDownForEdit', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.creatorId) &&
+      data.creatorName is string && data.creatorName.size() <= 140 &&
+      data.entityName is string && data.entityName.size() <= 140 &&
+      data.pillar is number && data.pillar >= 1 && data.pillar <= 10 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      data.description is string && data.description.size() <= 2000 &&
+      data.visibility in ['private', 'public_free', 'public_paid'] &&
+      data.priceKaram is number &&
+      data.reward is string && data.reward.size() <= 200 &&
+      data.attendanceMode in ['attending', 'online'] &&
+      data.durationMinutes is number &&
+      data.requiredRank is string && data.requiredRank.size() <= 64 &&
+      data.maxParticipants is number &&
+      data.participants is list && data.participants.size() <= 500 &&
+      data.lat is number && data.lng is number &&
+      data.country is string && data.country.size() <= 120 &&
+      data.city is string && data.city.size() <= 120 &&
+      data.district is string && data.district.size() <= 120 &&
+      data.scheduleDate is string && data.scheduleDate.size() <= 64 &&
+      data.videoUrl is string && data.videoUrl.size() <= 600 &&
+      data.imageUrl is string && data.imageUrl.size() <= 600 &&
+      data.documentUrl is string && data.documentUrl.size() <= 600 &&
+      data.linkUrl is string && data.linkUrl.size() <= 600 &&
+      data.quiz is list && data.quiz.size() <= 20 &&
+      data.votes is list && data.votes.size() <= 500 &&
+      data.hidden is bool && data.takenDownForEdit is bool &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidGameChallenge(data) {
+      return data.keys().hasAll([
+        'id', 'challengerId', 'challengerName', 'targetUserId', 'targetUserName',
+        'scope', 'categories', 'allIn', 'status', 'winnerId', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'challengerId', 'challengerName', 'targetUserId', 'targetUserName',
+        'scope', 'categories', 'allIn', 'status', 'winnerId', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.challengerId) && isValidId(data.targetUserId) &&
+      data.challengerName is string && data.challengerName.size() <= 140 &&
+      data.targetUserName is string && data.targetUserName.size() <= 140 &&
+      data.scope in ['district', 'city', 'country', 'global'] &&
+      data.categories is list && data.categories.size() <= 10 &&
+      data.allIn is bool &&
+      data.status in ['pending', 'accepted', 'rejected', 'resolved'] &&
+      (data.winnerId == null || (data.winnerId is string && data.winnerId.size() <= 128)) &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidFlagLeaderboard(data) {
+      return data.keys().hasAll([
+        'id', 'scope', 'areaName', 'holderId', 'holderName',
+        'sustainedTermsMonths', 'lastChallengeAt', 'ratingScore'
+      ]) && data.keys().hasOnly([
+        'id', 'scope', 'areaName', 'holderId', 'holderName',
+        'sustainedTermsMonths', 'lastChallengeAt', 'ratingScore'
+      ]) &&
+      isValidId(data.id) &&
+      data.scope in ['district', 'city', 'country', 'global'] &&
+      data.areaName is string && data.areaName.size() <= 140 &&
+      isValidId(data.holderId) &&
+      data.holderName is string && data.holderName.size() <= 140 &&
+      data.sustainedTermsMonths is number &&
+      data.lastChallengeAt is string && data.lastChallengeAt.size() <= 64 &&
+      data.ratingScore is number;
+    }
+
+    function isValidTournament(data) {
+      return data.keys().hasAll([
+        'id', 'creatorId', 'creatorName', 'name', 'pillar', 'scope',
+        'entryFeeKaram', 'prizePoolKaram', 'maxParticipants',
+        'arrangerIds', 'participantIds', 'aiFeasibilityNotes', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'creatorId', 'creatorName', 'name', 'pillar', 'scope',
+        'entryFeeKaram', 'prizePoolKaram', 'maxParticipants',
+        'arrangerIds', 'participantIds', 'aiFeasibilityNotes', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.creatorId) &&
+      data.creatorName is string && data.creatorName.size() <= 140 &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+      data.pillar is number &&
+      data.scope in ['district', 'city', 'country', 'global'] &&
+      data.entryFeeKaram is number && data.prizePoolKaram is number && data.maxParticipants is number &&
+      data.arrangerIds is list && data.arrangerIds.size() <= 100 &&
+      (data.arrangerIds.size() == 0 || data.arrangerIds[0] is string) &&
+      data.participantIds is list && data.participantIds.size() <= 500 &&
+      (data.participantIds.size() == 0 || data.participantIds[0] is string) &&
+      data.aiFeasibilityNotes is string && data.aiFeasibilityNotes.size() <= 2000 &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidHealthGuide(data) {
+      return data.keys().hasAll([
+        'id', 'doctorId', 'doctorName', 'conditionName', 'symptomTags',
+        'lat', 'lng', 'steps', 'votes', 'approved', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'doctorId', 'doctorName', 'conditionName', 'symptomTags',
+        'lat', 'lng', 'steps', 'votes', 'approved', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.doctorId) &&
+      data.doctorName is string && data.doctorName.size() <= 140 &&
+      data.conditionName is string && data.conditionName.size() >= 1 && data.conditionName.size() <= 100 &&
+      data.symptomTags is list && data.symptomTags.size() <= 30 &&
+      (data.symptomTags.size() == 0 || data.symptomTags[0] is string) &&
+      data.lat is number && data.lng is number &&
+      data.steps is list && data.steps.size() <= 50 &&
+      data.votes is list && data.votes.size() <= 200 &&
+      data.approved is bool &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidDoctorProfile(data) {
+      return data.keys().hasAll([
+        'id', 'userId', 'name', 'specialties', 'linkedGuideIds', 'slots',
+        'consultationPriceKaram', 'governmentVerifiedFree', 'lat', 'lng', 'city', 'country'
+      ]) && data.keys().hasOnly([
+        'id', 'userId', 'name', 'specialties', 'linkedGuideIds', 'slots',
+        'consultationPriceKaram', 'governmentVerifiedFree', 'lat', 'lng', 'city', 'country'
+      ]) &&
+      isValidId(data.id) && isValidId(data.userId) &&
+      data.name is string && data.name.size() <= 140 &&
+      data.specialties is list && data.specialties.size() <= 30 &&
+      (data.specialties.size() == 0 || data.specialties[0] is string) &&
+      data.linkedGuideIds is list && data.linkedGuideIds.size() <= 50 &&
+      (data.linkedGuideIds.size() == 0 || data.linkedGuideIds[0] is string) &&
+      data.slots is list && data.slots.size() <= 50 &&
+      (data.slots.size() == 0 || data.slots[0] is string) &&
+      data.consultationPriceKaram is number &&
+      data.governmentVerifiedFree is bool &&
+      data.lat is number && data.lng is number &&
+      data.city is string && data.city.size() <= 120 &&
+      data.country is string && data.country.size() <= 120;
+    }
+
+    function isValidHealthBooking(data) {
+      return data.keys().hasAll([
+        'id', 'doctorId', 'doctorUserId', 'doctorName', 'patientId', 'patientName',
+        'slot', 'mode', 'amountKaram', 'status', 'outcomeNotes',
+        'followUpDate', 'chatMessages', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'doctorId', 'doctorUserId', 'doctorName', 'patientId', 'patientName',
+        'slot', 'mode', 'amountKaram', 'status', 'outcomeNotes',
+        'followUpDate', 'chatMessages', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.doctorId) && isValidId(data.doctorUserId) && isValidId(data.patientId) &&
+      data.doctorName is string && data.doctorName.size() <= 140 &&
+      data.patientName is string && data.patientName.size() <= 140 &&
+      data.slot is string && data.slot.size() <= 120 &&
+      data.mode in ['appointment', 'chat'] &&
+      data.amountKaram is number &&
+      data.status in ['scheduled', 'completed'] &&
+      data.outcomeNotes is string && data.outcomeNotes.size() <= 2000 &&
+      data.followUpDate is string && data.followUpDate.size() <= 64 &&
+      data.chatMessages is list && data.chatMessages.size() <= 200 &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll([
+        'id', 'reporterId', 'reporterName', 'targetOwnerId', 'targetOwnerName',
+        'section', 'targetId', 'targetTitle', 'reason', 'status', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'reporterId', 'reporterName', 'targetOwnerId', 'targetOwnerName',
+        'section', 'targetId', 'targetTitle', 'reason', 'status', 'createdAt'
+      ]) &&
+      isValidId(data.id) && isValidId(data.reporterId) &&
+      data.reporterName is string && data.reporterName.size() <= 140 &&
+      data.targetOwnerId is string && data.targetOwnerId.size() <= 128 &&
+      data.targetOwnerName is string && data.targetOwnerName.size() <= 140 &&
+      data.section is string && data.section.size() <= 80 &&
+      data.targetId is string && data.targetId.size() <= 128 &&
+      data.targetTitle is string && data.targetTitle.size() <= 240 &&
+      data.reason is string && data.reason.size() <= 1000 &&
+      data.status in ['open', 'resolved'] &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidAliradaTx(data) {
+      return data.keys().hasAll([
+        'id', 'tx_id', 'service_type', 'client_uid', 'target_uid',
+        'points', 'trigger_mode', 'redirect_url', 'actorUserId',
+        'fulfilled', 'createdAt'
+      ]) && data.keys().hasOnly([
+        'id', 'tx_id', 'service_type', 'client_uid', 'target_uid',
+        'points', 'trigger_mode', 'redirect_url', 'client_info',
+        'actorUserId', 'targetUserId', 'fulfilled', 'createdAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.tx_id is string && data.tx_id.size() >= 1 && data.tx_id.size() <= 160 &&
+      data.service_type is string && data.service_type.size() <= 80 &&
+      data.client_uid is string && data.client_uid.size() <= 128 &&
+      data.target_uid is string && data.target_uid.size() <= 128 &&
+      data.points is number &&
+      data.trigger_mode is string && data.trigger_mode.size() <= 80 &&
+      data.redirect_url is string && data.redirect_url.size() <= 500 &&
+      isValidId(data.actorUserId) &&
+      (!('targetUserId' in data) || data.targetUserId == null || (data.targetUserId is string && data.targetUserId.size() <= 128)) &&
+      data.fulfilled is bool &&
+      data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Blocks (Zero-Trust & Eight Pillars)
+    // -------------------------------------------------------------------------
+
+    match /platformSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'config' || settingId == 'seedMeta');
+      allow list: if false;
+      allow create, update: if isValidId(settingId) && isAdmin() && (
+        (settingId == 'config' && isValidPlatformConfig(incoming())) ||
+        (settingId == 'seedMeta' && isValidSeedMeta(incoming()))
+      );
+      allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(uid) && isPrimaryAuthority() && isValidAdminRecord(incoming()) && incoming().uid == uid;
+      allow delete: if isValidId(uid) && isPrimaryAuthority();
+    }
+
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && existing().id == request.auth.uid);
+      allow create: if isValidId(uid) && isValidPrivateUser(incoming()) && incoming().id == uid && (
+        isAdmin() || (
+          isOwner(uid) &&
+          (incoming().role == 'user' || (isPrimaryAdminEmail() && incoming().role == 'primary_admin')) &&
+          incoming().status == 'active' &&
+          incoming().frozenUntil == null &&
+          incoming().freeGrantFrom == null &&
+          incoming().freeGrantTo == null
+        )
+      );
+      allow update: if isValidId(uid) && isValidPrivateUser(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().email == existing().email && (
+        isAdmin() || (
+          isOwner(uid) &&
+          incoming().role == existing().role &&
+          incoming().status == existing().status &&
+          incoming().frozenUntil == existing().frozenUntil &&
+          incoming().freeGrantFrom == existing().freeGrantFrom &&
+          incoming().freeGrantTo == existing().freeGrantTo &&
+          incoming().subscriptionExpiresAt == existing().subscriptionExpiresAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'contactInfo', 'aliradaUid', 'savedHealthGuideIds',
+            'healthVitals', 'updatedAt'
+          ])
+        ) || (
+          isOwner(uid) &&
+          incoming().role == existing().role &&
+          incoming().status == existing().status &&
+          incoming().frozenUntil == existing().frozenUntil &&
+          incoming().freeGrantFrom == existing().freeGrantFrom &&
+          incoming().freeGrantTo == existing().freeGrantTo &&
+          'lastPaymentTxId' in incoming() &&
+          incoming().lastPaymentTxId is string &&
+          existsAfter(/databases/$(database)/documents/aliradaTransactions/$(incoming().lastPaymentTxId)) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'subscriptionExpiresAt', 'lastPaymentTxId', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /publicProfiles/{uid} {
+      allow get: if isValidId(uid) && (existing().status != 'blocked' || isOwner(uid) || isAdmin());
+      allow list: if existing().status != 'blocked' || isAdmin();
+      allow create: if isValidId(uid) && isValidPublicProfile(incoming()) && incoming().id == uid && (
+        isAdmin() || (
+          isOwner(uid) &&
+          incoming().status == 'active' &&
+          incoming().isDoctor == false
+        )
+      );
+      allow update: if isValidId(uid) && isValidPublicProfile(incoming()) &&
+        incoming().id == existing().id && (
+        isAdmin() || (
+          isOwner(uid) &&
+          incoming().status == existing().status &&
+          incoming().isDoctor == existing().isDoctor &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'avatarUrl', 'country', 'city', 'lat', 'lng',
+            'bio', 'resume', 'personalBranding', 'introVideoUrl',
+            'socialLinks', 'aliradaUid', 'isDeveloper', 'isPhysicalEngineer',
+            'pillarHours', 'storeItems', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /storeOrders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().buyerId == request.auth.uid || existing().sellerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().buyerId == request.auth.uid || existing().sellerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(orderId) && isSignedIn() && isValidStoreOrder(incoming()) &&
+        incoming().id == orderId &&
+        incoming().buyerId == request.auth.uid &&
+        incoming().deliveryConfirmed == false;
+      allow update: if isValidId(orderId) && isSignedIn() && isValidStoreOrder(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().buyerId == existing().buyerId &&
+        incoming().sellerId == existing().sellerId && (
+        isAdmin() || (
+          existing().sellerId == request.auth.uid &&
+          existing().deliveryConfirmed == false &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['deliveryConfirmed', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    match /recognitions/{recId} {
+      allow get: if isValidId(recId);
+      allow list: if existing().fromUserId != '';
+      allow create: if isValidId(recId) && isSignedIn() && isValidRecognition(incoming()) &&
+        incoming().id == recId &&
+        incoming().fromUserId == request.auth.uid &&
+        incoming().reply == '';
+      allow update: if isValidId(recId) && isSignedIn() && isValidRecognition(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().fromUserId == existing().fromUserId &&
+        incoming().toUserId == existing().toUserId && (
+        isAdmin() || (
+          existing().toUserId == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['reply'])
+        )
+      );
+      allow delete: if isValidId(recId) && (isOwner(existing().fromUserId) || isAdmin());
+    }
+
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(notifId) && isSignedIn() && isValidNotification(incoming()) &&
+        incoming().id == notifId && incoming().read == false;
+      allow update: if isValidId(notifId) && isSignedIn() && isValidNotification(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId && (
+        isAdmin() || (
+          isOwner(existing().userId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['read'])
+        )
+      );
+      allow delete: if isValidId(notifId) && (isOwner(existing().userId) || isAdmin());
+    }
+
+    match /networkingPosts/{postId} {
+      allow get: if isValidId(postId) && (existing().hidden == false || isOwner(existing().authorId) || isAdmin());
+      allow list: if existing().hidden == false || isOwner(existing().authorId) || isAdmin();
+      allow create: if isValidId(postId) && isValidNetworkingPost(incoming()) && incoming().id == postId && (
+        isAdmin() || (isSignedIn() && incoming().authorId == request.auth.uid)
+      );
+      allow update: if isValidId(postId) && isSignedIn() && isValidNetworkingPost(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt && (
+        isAdmin() ||
+        isOwner(existing().authorId) || (
+          existing().paymentType == 'auction' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['bids']) &&
+          incoming().bids.size() > existing().bids.size()
+        )
+      );
+      allow delete: if isValidId(postId) && (isOwner(existing().authorId) || isAdmin());
+    }
+
+    match /interests/{interestNumber} {
+      allow get: if isValidId(interestNumber) && isSignedIn() && (
+        existing().senderId == request.auth.uid ||
+        existing().receiverId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().senderId == request.auth.uid ||
+        existing().receiverId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(interestNumber) && isSignedIn() && isValidInterest(incoming()) &&
+        incoming().interestNumber == interestNumber &&
+        incoming().senderId == request.auth.uid &&
+        incoming().status == 'waiting';
+      allow update: if isValidId(interestNumber) && isSignedIn() && isValidInterest(incoming()) &&
+        incoming().interestNumber == existing().interestNumber &&
+        incoming().senderId == existing().senderId &&
+        incoming().receiverId == existing().receiverId &&
+        incoming().createdAt == existing().createdAt && (
+        isAdmin() || (
+          existing().senderId == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'senderNote', 'priceOffer', 'paymentMethod', 'withdrawn', 'status',
+            'deletedBySender', 'negotiationMessages', 'negotiationOutcome',
+            'updatedAt', 'history'
+          ])
+        ) || (
+          existing().receiverId == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'receiverNote', 'status', 'negotiationActivated',
+            'deletedByReceiver', 'negotiationMessages', 'negotiationOutcome',
+            'updatedAt', 'history'
+          ])
+        )
+      );
+      allow delete: if isValidId(interestNumber) && isAdmin();
+    }
+
+    match /knowledgeNodes/{nodeId} {
+      allow get: if isValidId(nodeId) && (existing().isPublicReality == true || isOwner(existing().creatorId) || isAdmin());
+      allow list: if existing().isPublicReality == true || isOwner(existing().creatorId) || isAdmin();
+      allow create: if isValidId(nodeId) && isValidKnowledgeNode(incoming()) && incoming().id == nodeId && (
+        isAdmin() || (isSignedIn() && incoming().creatorId == request.auth.uid)
+      );
+      allow update, delete: if isValidId(nodeId) && (isOwner(existing().creatorId) || isAdmin());
+    }
+
+    match /knowledgeLessons/{lessonId} {
+      allow get: if isValidId(lessonId);
+      allow list: if existing().creatorId != '';
+      allow create: if isValidId(lessonId) && isValidKnowledgeLesson(incoming()) && incoming().id == lessonId && (
+        isAdmin() || (isSignedIn() && incoming().creatorId == request.auth.uid)
+      );
+      allow update: if isValidId(lessonId) && isSignedIn() && isValidKnowledgeLesson(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().creatorId == existing().creatorId && (
+        isAdmin() ||
+        isOwner(existing().creatorId) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['debates']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['enrolledUserIds']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['enrolledUserIds', 'completedBy']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['completedBy'])
+      );
+      allow delete: if isValidId(lessonId) && (isOwner(existing().creatorId) || isAdmin());
+    }
+
+    match /certificates/{certId} {
+      allow get: if isValidId(certId);
+      allow list: if existing().studentId != '';
+      allow create: if isValidId(certId) && isValidCertificate(incoming()) && incoming().id == certId && (
+        isAdmin() || (isSignedIn() && incoming().studentId == request.auth.uid)
+      );
+      allow update, delete: if isValidId(certId) && isAdmin();
+    }
+
+    match /aiFunctions/{fnId} {
+      allow get: if isValidId(fnId);
+      allow list: if existing().developerId != '';
+      allow create: if isValidId(fnId) && isValidAIFunction(incoming()) && incoming().id == fnId && (
+        isAdmin() || (isSignedIn() && incoming().developerId == request.auth.uid)
+      );
+      allow update: if isValidId(fnId) && isSignedIn() && isValidAIFunction(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().developerId == existing().developerId && (
+        isAdmin() ||
+        isOwner(existing().developerId) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['subscribers']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['reviews']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['adaptationContracts'])
+      );
+      allow delete: if isValidId(fnId) && (isOwner(existing().developerId) || isAdmin());
+    }
+
+    match /physicalGuides/{guideId} {
+      allow get: if isValidId(guideId);
+      allow list: if existing().engineerId != '';
+      allow create: if isValidId(guideId) && isValidPhysicalGuide(incoming()) && incoming().id == guideId && (
+        isAdmin() || (isSignedIn() && incoming().engineerId == request.auth.uid)
+      );
+      allow update: if isValidId(guideId) && isSignedIn() && isValidPhysicalGuide(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().engineerId == existing().engineerId && (
+        isAdmin() ||
+        isOwner(existing().engineerId) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['orders'])
+      );
+      allow delete: if isValidId(guideId) && (isOwner(existing().engineerId) || isAdmin());
+    }
+
+    match /gameQuests/{questId} {
+      allow get: if isValidId(questId) && (
+        (existing().hidden == false && existing().takenDownForEdit == false) ||
+        isOwner(existing().creatorId) ||
+        isAdmin()
+      );
+      allow list: if existing().hidden == false ||
+        isOwner(existing().creatorId) ||
+        isAdmin();
+      allow create: if isValidId(questId) && isValidGameQuest(incoming()) && incoming().id == questId && (
+        isAdmin() || (isSignedIn() && incoming().creatorId == request.auth.uid)
+      );
+      allow update: if isValidId(questId) && isSignedIn() && isValidGameQuest(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().creatorId == existing().creatorId && (
+        isAdmin() ||
+        isOwner(existing().creatorId) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['participants']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['votes'])
+      );
+      allow delete: if isValidId(questId) && (isOwner(existing().creatorId) || isAdmin());
+    }
+
+    match /gameChallenges/{challengeId} {
+      allow get: if isValidId(challengeId);
+      allow list: if existing().challengerId != '';
+      allow create: if isValidId(challengeId) && isSignedIn() && isValidGameChallenge(incoming()) &&
+        incoming().id == challengeId &&
+        incoming().challengerId == request.auth.uid &&
+        incoming().status == 'pending';
+      allow update: if isValidId(challengeId) && isSignedIn() && isValidGameChallenge(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().challengerId == existing().challengerId &&
+        incoming().targetUserId == existing().targetUserId && (
+        isAdmin() || (
+          existing().status == 'pending' &&
+          existing().targetUserId == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'winnerId'])
+        )
+      );
+      allow delete: if isValidId(challengeId) && isAdmin();
+    }
+
+    match /flagLeaderboards/{flagId} {
+      allow get: if isValidId(flagId);
+      allow list: if existing().holderId != '';
+      allow create: if isValidId(flagId) && isAdmin() && isValidFlagLeaderboard(incoming()) && incoming().id == flagId;
+      allow update: if isValidId(flagId) && isSignedIn() && isValidFlagLeaderboard(incoming()) &&
+        incoming().id == existing().id && (
+        isAdmin() ||
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'holderId', 'holderName', 'sustainedTermsMonths', 'lastChallengeAt', 'ratingScore'
+        ])
+      );
+      allow delete: if isValidId(flagId) && isAdmin();
+    }
+
+    match /tournaments/{trnId} {
+      allow get: if isValidId(trnId);
+      allow list: if existing().creatorId != '';
+      allow create: if isValidId(trnId) && isValidTournament(incoming()) && incoming().id == trnId && (
+        isAdmin() || (isSignedIn() && incoming().creatorId == request.auth.uid)
+      );
+      allow update: if isValidId(trnId) && isSignedIn() && isValidTournament(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().creatorId == existing().creatorId && (
+        isAdmin() ||
+        isOwner(existing().creatorId) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['participantIds']) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['arrangerIds'])
+      );
+      allow delete: if isValidId(trnId) && (isOwner(existing().creatorId) || isAdmin());
+    }
+
+    match /healthGuides/{guideId} {
+      allow get: if isValidId(guideId) && (
+        existing().approved == true ||
+        isOwner(existing().doctorId) ||
+        isAdmin() ||
+        isCertifiedDoctor()
+      );
+      allow list: if existing().approved == true ||
+        isOwner(existing().doctorId) ||
+        isAdmin() ||
+        isCertifiedDoctor();
+      allow create: if isValidId(guideId) && isValidHealthGuide(incoming()) && incoming().id == guideId && (
+        isAdmin() || (isCertifiedDoctor() && incoming().doctorId == request.auth.uid)
+      );
+      allow update: if isValidId(guideId) && isSignedIn() && isValidHealthGuide(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().doctorId == existing().doctorId && (
+        isAdmin() ||
+        (isOwner(existing().doctorId) && isCertifiedDoctor()) ||
+        (isCertifiedDoctor() && incoming().diff(existing()).affectedKeys().hasOnly(['votes', 'approved']))
+      );
+      allow delete: if isValidId(guideId) && isAdmin();
+    }
+
+    match /doctors/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if existing().userId != '';
+      allow create: if isValidId(docId) && isValidDoctorProfile(incoming()) && incoming().id == docId && (
+        isAdmin() || (isCertifiedDoctor() && incoming().userId == request.auth.uid)
+      );
+      allow update: if isValidId(docId) && isValidDoctorProfile(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId && (
+        isAdmin() || (isOwner(existing().userId) && isCertifiedDoctor())
+      );
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    match /healthBookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isSignedIn() && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorUserId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().patientId == request.auth.uid ||
+        existing().doctorUserId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(bookingId) && isSignedIn() && isValidHealthBooking(incoming()) &&
+        incoming().id == bookingId &&
+        incoming().patientId == request.auth.uid &&
+        incoming().status == 'scheduled';
+      allow update: if isValidId(bookingId) && isSignedIn() && isValidHealthBooking(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().patientId == existing().patientId &&
+        incoming().doctorId == existing().doctorId && (
+        isAdmin() || (
+          existing().patientId == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['chatMessages'])
+        ) || (
+          existing().doctorUserId == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['chatMessages', 'outcomeNotes', 'followUpDate', 'status'])
+        )
+      );
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && isSignedIn() && (existing().reporterId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().reporterId == request.auth.uid || isAdmin());
+      allow create: if isValidId(reportId) && isSignedIn() && isValidReport(incoming()) &&
+        incoming().id == reportId &&
+        incoming().reporterId == request.auth.uid &&
+        incoming().status == 'open';
+      allow update: if isValidId(reportId) && isAdmin() && isValidReport(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().reporterId == existing().reporterId;
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+
+    match /aliradaTransactions/{txId} {
+      allow get: if isValidId(txId) && isSignedIn() && (
+        existing().actorUserId == request.auth.uid ||
+        existing().targetUserId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().actorUserId == request.auth.uid ||
+        existing().targetUserId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isValidId(txId) && isSignedIn() && isValidAliradaTx(incoming()) &&
+        incoming().id == txId &&
+        incoming().actorUserId == request.auth.uid;
+      allow update, delete: if isValidId(txId) && isAdmin();
+    }
+  }
+}

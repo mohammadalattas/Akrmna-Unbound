@@ -1,0 +1,1217 @@
+{
+  "users": [
+    {
+      "id": "u-admin",
+      "membershipNumber": "AKR-0001",
+      "name": "Amr Lyon (Admin)",
+      "email": "amrelyon@gmail.com",
+      "avatarUrl": "",
+      "country": "Saudi Arabia",
+      "city": "Riyadh",
+      "lat": 24.7136,
+      "lng": 46.6753,
+      "bio": "Primary Architect & Administrator of Akrmna — Unbound Parameters.",
+      "resume": "Platform Governance, Distributed Systems, Civic Infrastructure Architecture.",
+      "personalBranding": "Designing transparent civic, scientific, and economic networks.",
+      "introVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      "contactInfo": "amrelyon@gmail.com",
+      "socialLinks": [
+        "https://akrmna.global/amrelyon"
+      ],
+      "aliradaUid": "ALR-UID-0001-ADMIN",
+      "role": "primary_admin",
+      "status": "active",
+      "frozenUntil": null,
+      "trialStartedAt": "2026-12-03T00:58:45.651Z",
+      "subscriptionExpiresAt": "2027-12-06T00:58:45.651Z",
+      "freeGrantFrom": null,
+      "freeGrantTo": null,
+      "isDoctor": false,
+      "isDeveloper": true,
+      "isPhysicalEngineer": true,
+      "pillarHours": {
+        "1": 5200,
+        "2": 5100,
+        "3": 5400,
+        "4": 5050,
+        "5": 2200,
+        "6": 3100,
+        "7": 1500,
+        "8": 900,
+        "9": 800,
+        "10": 5000
+      },
+      "savedHealthGuideIds": [
+        "hg-1"
+      ],
+      "healthVitals": [
+        {
+          "date": "2026-12-06",
+          "heartRate": 68,
+          "bloodPressure": "118/76",
+          "hydrationMl": 2400,
+          "steps": 8400,
+          "notes": "Morning training complete"
+        }
+      ],
+      "storeItems": [
+        {
+          "id": "st-1",
+          "title": "Architecture & Governance Audit",
+          "description": "60-minute deep architecture review via Alirada verified session.",
+          "priceKaram": 45,
+          "type": "service"
+        }
+      ],
+      "storeOrders": [
+        {
+          "id": "ord-1",
+          "itemId": "st-1",
+          "itemTitle": "Architecture & Governance Audit",
+          "buyerId": "u-mohammad",
+          "buyerName": "Mohammad Attas",
+          "buyerUid": "ALR-UID-1042-MHD",
+          "amountKaram": 45,
+          "deliveryConfirmed": true,
+          "createdAt": "2026-12-05T00:58:45.651Z"
+        }
+      ]
+    },
+    {
+      "id": "u-mohammad",
+      "membershipNumber": "AKR-1042",
+      "name": "Mohammad Attas",
+      "email": "mohammad.attas@gmail.com",
+      "avatarUrl": "",
+      "country": "United Arab Emirates",
+      "city": "Dubai",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "bio": "Systems Innovator, Knowledge Architect, and Community Builder.",
+      "resume": "10+ years in cross-border infrastructure, applied AI systems, and civic engineering.",
+      "personalBranding": "Connecting engineering talent with measurable community quests.",
+      "introVideoUrl": "",
+      "contactInfo": "mohammad.attas@gmail.com",
+      "socialLinks": [
+        "https://linkedin.com/in/mohammad-attas"
+      ],
+      "aliradaUid": "ALR-UID-1042-MHD",
+      "role": "delegated_admin",
+      "status": "active",
+      "frozenUntil": null,
+      "trialStartedAt": "2026-12-06T00:58:45.651Z",
+      "subscriptionExpiresAt": "2027-12-06T00:58:45.651Z",
+      "freeGrantFrom": null,
+      "freeGrantTo": null,
+      "isDoctor": false,
+      "isDeveloper": true,
+      "isPhysicalEngineer": true,
+      "pillarHours": {
+        "1": 5120,
+        "2": 1450,
+        "3": 3200,
+        "4": 450,
+        "5": 320,
+        "6": 1200,
+        "7": 840,
+        "8": 620,
+        "9": 410,
+        "10": 1100
+      },
+      "savedHealthGuideIds": [
+        "hg-1"
+      ],
+      "healthVitals": [
+        {
+          "date": "2026-12-06",
+          "heartRate": 71,
+          "bloodPressure": "120/78",
+          "hydrationMl": 2100,
+          "steps": 9250,
+          "notes": "Steady energy"
+        }
+      ],
+      "storeItems": [
+        {
+          "id": "st-2",
+          "title": "Modular Solar Rack CAD Blueprint",
+          "description": "Complete parameterized DXF & assembly spec package.",
+          "priceKaram": 30,
+          "type": "product"
+        }
+      ],
+      "storeOrders": []
+    },
+    {
+      "id": "u-layla",
+      "membershipNumber": "AKR-2019",
+      "name": "Dr. Layla Al-Mansoor",
+      "email": "layla.mansoor@akrmna.org",
+      "avatarUrl": "",
+      "country": "United Kingdom",
+      "city": "London",
+      "lat": 51.5074,
+      "lng": -0.1278,
+      "bio": "Board-Certified Internal & Preventive Medicine Specialist.",
+      "resume": "MD Imperial College London · 12 years clinical diagnostics & preventive protocols.",
+      "personalBranding": "Evidence-led preventive care accessible globally.",
+      "introVideoUrl": "",
+      "contactInfo": "clinic@mansoorhealth.uk",
+      "socialLinks": [],
+      "aliradaUid": "ALR-UID-2019-LYL",
+      "role": "delegated_admin",
+      "status": "active",
+      "frozenUntil": null,
+      "trialStartedAt": "2026-12-03T00:58:45.651Z",
+      "subscriptionExpiresAt": "2027-12-06T00:58:45.651Z",
+      "freeGrantFrom": null,
+      "freeGrantTo": null,
+      "isDoctor": true,
+      "isDeveloper": false,
+      "isPhysicalEngineer": false,
+      "pillarHours": {
+        "1": 4200,
+        "2": 3100,
+        "3": 600,
+        "4": 800,
+        "5": 200,
+        "6": 1800,
+        "7": 400,
+        "8": 500,
+        "9": 950,
+        "10": 2100
+      },
+      "savedHealthGuideIds": [
+        "hg-1"
+      ],
+      "healthVitals": [],
+      "storeItems": [],
+      "storeOrders": []
+    },
+    {
+      "id": "u-kenji",
+      "membershipNumber": "AKR-3088",
+      "name": "Kenji Sato",
+      "email": "kenji.sato@akrmna.dev",
+      "avatarUrl": "",
+      "country": "Japan",
+      "city": "Tokyo",
+      "lat": 35.6762,
+      "lng": 139.6503,
+      "bio": "Robotics Control & Vision AGI Developer.",
+      "resume": "Embedded actuator firmware, ROS2 perception pipelines, and smart-glass HUD APIs.",
+      "personalBranding": "Open composable intelligence for physical robotics.",
+      "introVideoUrl": "",
+      "contactInfo": "kenji@akrmna.dev",
+      "socialLinks": [],
+      "aliradaUid": "ALR-UID-3088-KNJ",
+      "role": "user",
+      "status": "active",
+      "frozenUntil": null,
+      "trialStartedAt": "2026-12-03T00:58:45.651Z",
+      "subscriptionExpiresAt": "2027-01-05T00:58:45.651Z",
+      "freeGrantFrom": null,
+      "freeGrantTo": null,
+      "isDoctor": false,
+      "isDeveloper": true,
+      "isPhysicalEngineer": true,
+      "pillarHours": {
+        "1": 1200,
+        "2": 800,
+        "3": 5300,
+        "4": 200,
+        "5": 150,
+        "6": 650,
+        "7": 300,
+        "8": 1100,
+        "9": 700,
+        "10": 400
+      },
+      "savedHealthGuideIds": [],
+      "healthVitals": [],
+      "storeItems": [],
+      "storeOrders": []
+    },
+    {
+      "id": "u-omar",
+      "membershipNumber": "AKR-4115",
+      "name": "Dr. Omar Hassan",
+      "email": "omar.hassan@akrmna.org",
+      "avatarUrl": "",
+      "country": "Egypt",
+      "city": "Cairo",
+      "lat": 30.0444,
+      "lng": 31.2357,
+      "bio": "Cardiometabolic Physician & Clinical Consensus Reviewer.",
+      "resume": "MD Cairo University · Peer-review lead for acute & chronic care protocols.",
+      "personalBranding": "Transparent peer-reviewed medical guidance.",
+      "introVideoUrl": "",
+      "contactInfo": "dr.omar@cairocare.eg",
+      "socialLinks": [],
+      "aliradaUid": "ALR-UID-4115-OMR",
+      "role": "user",
+      "status": "active",
+      "frozenUntil": null,
+      "trialStartedAt": "2026-12-06T00:58:45.651Z",
+      "subscriptionExpiresAt": "2027-01-05T00:58:45.651Z",
+      "freeGrantFrom": null,
+      "freeGrantTo": null,
+      "isDoctor": true,
+      "isDeveloper": false,
+      "isPhysicalEngineer": false,
+      "pillarHours": {
+        "1": 2500,
+        "2": 1900,
+        "3": 400,
+        "4": 500,
+        "5": 150,
+        "6": 900,
+        "7": 300,
+        "8": 250,
+        "9": 600,
+        "10": 1500
+      },
+      "savedHealthGuideIds": [
+        "hg-1"
+      ],
+      "healthVitals": [],
+      "storeItems": [],
+      "storeOrders": []
+    }
+  ],
+  "recognitions": [
+    {
+      "id": "rec-1",
+      "fromUserId": "u-layla",
+      "fromUserName": "Dr. Layla Al-Mansoor",
+      "toUserId": "u-mohammad",
+      "toUserName": "Mohammad Attas",
+      "sentiment": "good",
+      "comment": "Delivered exact agricultural hardware specs ahead of schedule with transparent cost sheets.",
+      "reply": "Thank you Dr. Layla — excited to scale the community greenhouse phase next.",
+      "createdAt": "2026-12-05T00:58:45.651Z"
+    },
+    {
+      "id": "rec-2",
+      "fromUserId": "u-mohammad",
+      "fromUserName": "Mohammad Attas",
+      "toUserId": "u-kenji",
+      "toUserName": "Kenji Sato",
+      "sentiment": "good",
+      "comment": "Clean robotic actuator API with zero-latency edge calibration.",
+      "reply": "",
+      "createdAt": "2026-12-06T00:58:45.651Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "not-1",
+      "userId": "u-mohammad",
+      "type": "certificate",
+      "title": "Certificate Issued: Cellular Energy & Metabolic Pathways",
+      "message": "You scored 100% and earned verification ID AKR-CERT-88421.",
+      "emailSentTo": "mohammad.attas@gmail.com",
+      "read": false,
+      "createdAt": "2026-12-05T00:58:45.651Z"
+    },
+    {
+      "id": "not-2",
+      "userId": "u-mohammad",
+      "type": "interest",
+      "title": "New Interest Received on Business Post",
+      "message": "Kenji Sato expressed interest with a negotiation request.",
+      "emailSentTo": "mohammad.attas@gmail.com",
+      "read": false,
+      "createdAt": "2026-12-06T00:58:45.651Z"
+    }
+  ],
+  "networkingPosts": [
+    {
+      "id": "net-1",
+      "authorId": "u-mohammad",
+      "authorName": "Mohammad Attas",
+      "membershipNumber": "AKR-1042",
+      "category": "business",
+      "iam": "Hardware & Solar Hydroponics Architect",
+      "lookingFor": "Co-Founding Embedded Robotics Engineer for Automated Greenhouse Deployment",
+      "scope": "global",
+      "country": "United Arab Emirates",
+      "city": "Dubai",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "price": "1200 Karam",
+      "paymentMethod": "Alirada Pay P2P",
+      "paymentType": "installments",
+      "obligation": "Weekly milestone verification and open CAD component documentation.",
+      "installments": {
+        "downPayment": "400 Karam",
+        "installmentAmount": "200 Karam",
+        "installmentPeriod": "4 Months",
+        "additionalTerms": "Release upon sensor integration test pass."
+      },
+      "bids": [],
+      "text": "Building desert-resilient vertical hydroponic pods in Dubai with automated pH/EC dosing and edge vision telemetry.",
+      "videoUrl": "",
+      "imageUrl": "/src/assets/images/physical_engineering_guide_1796518233372.jpg",
+      "linkUrl": "https://akrmna.global/projects/hydroponics",
+      "quizQuestions": [
+        {
+          "id": "nq-1",
+          "question": "Which sensor protocol does the greenhouse controller prioritize?",
+          "options": [
+            "RS-485 Modbus & MQTT",
+            "Legacy Analog Only",
+            "Manual Paper Logs"
+          ],
+          "correctIndex": 0
+        }
+      ],
+      "hidden": false,
+      "createdAt": "2026-12-06T00:58:45.651Z"
+    },
+    {
+      "id": "net-2",
+      "authorId": "u-kenji",
+      "authorName": "Kenji Sato",
+      "membershipNumber": "AKR-3088",
+      "category": "community",
+      "iam": "Tokyo Civic Robotics Lab Lead",
+      "lookingFor": "Community Testers & Smart-Glass UI Contributors (Auction Slot)",
+      "scope": "city",
+      "country": "Japan",
+      "city": "Tokyo",
+      "lat": 35.6762,
+      "lng": 139.6503,
+      "price": "80 Karam",
+      "paymentMethod": "Alirada Pay",
+      "paymentType": "auction",
+      "obligation": "Complete 3 field calibration walks and submit latency telemetry.",
+      "auction": {
+        "startingPrice": "50",
+        "endDate": "2027-01-05"
+      },
+      "bids": [
+        {
+          "id": "bid-1",
+          "bidderId": "u-mohammad",
+          "bidderName": "Mohammad Attas",
+          "amount": 65,
+          "createdAt": "2026-12-05T00:58:45.651Z"
+        }
+      ],
+      "text": "Auctioning exclusive early-access hardware kit + mentorship slot for our HUD navigation module.",
+      "videoUrl": "",
+      "imageUrl": "",
+      "linkUrl": "",
+      "quizQuestions": [],
+      "hidden": false,
+      "createdAt": "2026-12-05T00:58:45.651Z"
+    },
+    {
+      "id": "net-3",
+      "authorId": "u-layla",
+      "authorName": "Dr. Layla Al-Mansoor",
+      "membershipNumber": "AKR-2019",
+      "category": "personal",
+      "iam": "Preventive Medicine Mentor",
+      "lookingFor": "Medical Students & Community Health Translators",
+      "scope": "country",
+      "country": "United Kingdom",
+      "city": "London",
+      "lat": 51.5074,
+      "lng": -0.1278,
+      "price": "Free",
+      "paymentMethod": "None",
+      "paymentType": "free",
+      "obligation": "Cite peer-reviewed clinical guidelines in all translated patient briefs.",
+      "bids": [],
+      "text": "Looking for multilingual contributors to review and localize preventive cardiology guides for public access.",
+      "videoUrl": "",
+      "imageUrl": "/src/assets/images/healthcare_editorial_1796518233575.jpg",
+      "linkUrl": "",
+      "quizQuestions": [],
+      "hidden": false,
+      "createdAt": "2026-12-03T00:58:45.651Z"
+    }
+  ],
+  "interests": [
+    {
+      "interestNumber": "INT-9001",
+      "postId": "net-1",
+      "senderId": "u-kenji",
+      "senderName": "Kenji Sato",
+      "senderMembershipNumber": "AKR-3088",
+      "receiverId": "u-mohammad",
+      "receiverName": "Mohammad Attas",
+      "receiverMembershipNumber": "AKR-1042",
+      "postSummary": "Co-Founding Embedded Robotics Engineer for Automated Greenhouse Deployment",
+      "senderNote": "I have an existing ROS2 nutrient-dosing vision pipeline ready to adapt.",
+      "receiverNote": "Great fit — let us negotiate hardware delivery timelines.",
+      "priceOffer": "1150 Karam",
+      "paymentMethod": "Alirada Pay P2P",
+      "status": "negotiating",
+      "negotiateRequested": true,
+      "negotiationActivated": true,
+      "negotiationMessages": [
+        {
+          "id": "nm-1",
+          "senderId": "u-kenji",
+          "senderName": "Kenji Sato",
+          "text": "Can deliver firmware + calibration kit in 3 weeks if we split shipping.",
+          "proposedOutcome": "1150 Karam across 3 milestones with shared shipping.",
+          "createdAt": "2026-12-05T00:58:45.651Z"
+        }
+      ],
+      "negotiationOutcome": "",
+      "withdrawn": false,
+      "deletedBySender": false,
+      "deletedByReceiver": false,
+      "createdAt": "2026-12-05T00:58:45.651Z",
+      "updatedAt": "2026-12-06T00:58:45.651Z",
+      "history": [
+        {
+          "action": "Submitted Interest",
+          "actorId": "u-kenji",
+          "actorName": "Kenji Sato",
+          "note": "Requested negotiation",
+          "status": "waiting",
+          "timestamp": "2026-12-05T00:58:45.651Z"
+        },
+        {
+          "action": "Activated Negotiation",
+          "actorId": "u-mohammad",
+          "actorName": "Mohammad Attas",
+          "note": "Great fit — let us negotiate hardware delivery timelines.",
+          "status": "negotiating",
+          "timestamp": "2026-12-06T00:58:45.651Z"
+        }
+      ]
+    }
+  ],
+  "knowledgeNodes": [
+    {
+      "id": "kn-r1",
+      "level": "reality",
+      "parentId": null,
+      "name": "Everybody's Reality (Universal Knowledge)",
+      "creatorId": "u-admin",
+      "creatorName": "Amr Lyon",
+      "isPublicReality": true
+    },
+    {
+      "id": "kn-s1",
+      "level": "subject",
+      "parentId": "kn-r1",
+      "name": "Natural & Biological Sciences",
+      "creatorId": "u-admin",
+      "creatorName": "Amr Lyon",
+      "isPublicReality": true
+    },
+    {
+      "id": "kn-c1",
+      "level": "category",
+      "parentId": "kn-s1",
+      "name": "Cellular Biology & Bioenergetics",
+      "creatorId": "u-layla",
+      "creatorName": "Dr. Layla Al-Mansoor",
+      "isPublicReality": true
+    },
+    {
+      "id": "kn-t1",
+      "level": "thing",
+      "parentId": "kn-c1",
+      "name": "Mitochondrion & ATP Synthesis",
+      "creatorId": "u-layla",
+      "creatorName": "Dr. Layla Al-Mansoor",
+      "isPublicReality": true
+    },
+    {
+      "id": "kn-n1",
+      "level": "name",
+      "parentId": "kn-t1",
+      "name": "Oxidative Phosphorylation",
+      "creatorId": "u-layla",
+      "creatorName": "Dr. Layla Al-Mansoor",
+      "isPublicReality": true
+    },
+    {
+      "id": "kn-s2",
+      "level": "subject",
+      "parentId": "kn-r1",
+      "name": "Engineering & Physical Systems",
+      "creatorId": "u-mohammad",
+      "creatorName": "Mohammad Attas",
+      "isPublicReality": true
+    },
+    {
+      "id": "kn-c2",
+      "level": "category",
+      "parentId": "kn-s2",
+      "name": "Sustainable Agriculture",
+      "creatorId": "u-mohammad",
+      "creatorName": "Mohammad Attas",
+      "isPublicReality": true
+    },
+    {
+      "id": "kn-t2",
+      "level": "thing",
+      "parentId": "kn-c2",
+      "name": "Closed-Loop Hydroponics",
+      "creatorId": "u-mohammad",
+      "creatorName": "Mohammad Attas",
+      "isPublicReality": true
+    },
+    {
+      "id": "kn-n2",
+      "level": "name",
+      "parentId": "kn-t2",
+      "name": "Nutrient Film Technique (NFT)",
+      "creatorId": "u-mohammad",
+      "creatorName": "Mohammad Attas",
+      "isPublicReality": true
+    },
+    {
+      "id": "kn-r2",
+      "level": "reality",
+      "parentId": null,
+      "name": "Mohammad's Personal Reality",
+      "creatorId": "u-mohammad",
+      "creatorName": "Mohammad Attas",
+      "isPublicReality": false
+    }
+  ],
+  "knowledgeLessons": [
+    {
+      "id": "les-1",
+      "nodeId": "kn-n1",
+      "title": "Cellular Energy & Oxidative Phosphorylation",
+      "creatorId": "u-layla",
+      "creatorName": "Dr. Layla Al-Mansoor",
+      "lat": 51.5074,
+      "lng": -0.1278,
+      "steps": [
+        {
+          "id": "ls-1",
+          "title": "Step 1: Electron Transport Chain Fundamentals",
+          "text": "Mitochondrial inner membranes house Complexes I through IV, transferring electrons from NADH and FADH2 to molecular oxygen while pumping protons into the intermembrane space to establish an electrochemical gradient.",
+          "videoUrl": "",
+          "imageUrl": "/src/assets/images/tree_of_knowledge_1796518232631.jpg",
+          "linkUrl": "https://www.ncbi.nlm.nih.gov/books/NBK26882/"
+        },
+        {
+          "id": "ls-2",
+          "title": "Step 2: ATP Synthase Chemiosmotic Coupling",
+          "text": "Protons flow back into the mitochondrial matrix through ATP synthase (Complex V), driving conformational changes in the F1 catalytic subunits that phosphorylate ADP into ATP with ~30–32 ATP yielded per glucose molecule.",
+          "videoUrl": "",
+          "imageUrl": "",
+          "linkUrl": ""
+        }
+      ],
+      "quiz": [
+        {
+          "id": "lq-1",
+          "question": "Which enzyme complex directly harnesses the proton-motive force to synthesize ATP?",
+          "options": [
+            "ATP Synthase (Complex V)",
+            "Cytochrome c Reductase (Complex III)",
+            "Pyruvate Kinase"
+          ],
+          "correctIndex": 0,
+          "explanation": "Complex V (ATP Synthase) couples proton flow down the electrochemical gradient to ADP phosphorylation."
+        },
+        {
+          "id": "lq-2",
+          "question": "What serves as the final electron acceptor at Complex IV?",
+          "options": [
+            "Carbon Dioxide",
+            "Molecular Oxygen (O2)",
+            "NAD+"
+          ],
+          "correctIndex": 1,
+          "explanation": "Molecular oxygen accepts electrons at Complex IV and combines with protons to form H2O."
+        }
+      ],
+      "debates": [
+        {
+          "id": "deb-1",
+          "authorId": "u-omar",
+          "authorName": "Dr. Omar Hassan",
+          "kind": "challenge",
+          "claim": "Total ATP yield per glucose molecule in modern textbooks is 30–32 ATP rather than the older 36–38 estimate.",
+          "proof": "Rich & Maréchal (2010), Essays in Biochemistry: revised H+/ATP stoichiometry (~3.7–4 protons per ATP including phosphate transport).",
+          "votesFor": [
+            "u-omar",
+            "u-layla",
+            "u-mohammad"
+          ],
+          "votesAgainst": [],
+          "supportingComments": [
+            {
+              "id": "dc-1",
+              "authorId": "u-layla",
+              "authorName": "Dr. Layla Al-Mansoor",
+              "text": "Updated Step 2 accordingly to reflect 30–32 ATP yield.",
+              "evidence": "Biochemistry 9th Edition (Berg, Tymoczko, Stryer).",
+              "createdAt": "2026-12-05T00:58:45.651Z"
+            }
+          ],
+          "createdAt": "2026-12-05T00:58:45.651Z"
+        }
+      ],
+      "enrolledUserIds": [
+        "u-mohammad",
+        "u-omar"
+      ],
+      "completedBy": [
+        {
+          "userId": "u-mohammad",
+          "score": 100,
+          "completedAt": "2026-12-05T00:58:45.651Z"
+        }
+      ],
+      "updatedAt": "2026-12-05T00:58:45.651Z"
+    },
+    {
+      "id": "les-2",
+      "nodeId": "kn-n2",
+      "title": "Precision Closed-Loop NFT Hydroponics",
+      "creatorId": "u-mohammad",
+      "creatorName": "Mohammad Attas",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "steps": [
+        {
+          "id": "ls-21",
+          "title": "Step 1: Channel Gradient & Laminar Flow Rate",
+          "text": "Set NFT gulley slope between 1:30 and 1:40 with a target flow rate of 1–2 liters per minute so roots receive continuous oxygenation alongside dissolved mineral nutrients.",
+          "videoUrl": "",
+          "imageUrl": "/src/assets/images/physical_engineering_guide_1796518233372.jpg",
+          "linkUrl": ""
+        }
+      ],
+      "quiz": [
+        {
+          "id": "lq-21",
+          "question": "What is the recommended nutrient solution flow rate per NFT channel?",
+          "options": [
+            "1–2 liters per minute",
+            "25 liters per minute",
+            "0.05 liters per hour"
+          ],
+          "correctIndex": 0,
+          "explanation": "A steady 1–2 L/min film keeps roots oxygenated without flooding."
+        }
+      ],
+      "debates": [],
+      "enrolledUserIds": [
+        "u-mohammad",
+        "u-kenji"
+      ],
+      "completedBy": [],
+      "updatedAt": "2026-12-06T00:58:45.651Z"
+    }
+  ],
+  "certificates": [
+    {
+      "id": "cert-1",
+      "verificationId": "AKR-CERT-88421",
+      "certificateName": "Cellular Energy & Oxidative Phosphorylation",
+      "studentId": "u-mohammad",
+      "studentName": "Mohammad Attas",
+      "creatorName": "Dr. Layla Al-Mansoor",
+      "completionDate": "2026-12-05",
+      "score": 100,
+      "lessonId": "les-1"
+    }
+  ],
+  "aiFunctions": [
+    {
+      "id": "fn-1",
+      "developerId": "u-kenji",
+      "developerName": "Kenji Sato",
+      "sector": "Humanized Robot",
+      "name": "KineticBalanceSolver v2",
+      "description": "Real-time zero-moment-point stabilizer and inverse kinematics solver for bipedal humanoid actuators and quadruped service bots.",
+      "targetDevice": "Humanoid Robot (ROS2 / ARM64)",
+      "codebase": "TypeScript / C++ WASM",
+      "demoVideoUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      "sourceCode": "export function computeJointTorque(tiltDeg: number, payloadKg: number) {\n  const damping = 0.86;\n  const torqueNm = (tiltDeg * 1.45 + payloadKg * 0.92) * damping;\n  return { torqueNm: Number(torqueNm.toFixed(2)), stable: Math.abs(tiltDeg) < 18 };\n}",
+      "sampleInput": "{ \"tiltDeg\": 4.2, \"payloadKg\": 6.5 }",
+      "monthlyPriceKaram": 24,
+      "yearlyPriceKaram": 240,
+      "trialDays": 3,
+      "lat": 35.6762,
+      "lng": 139.6503,
+      "subscribers": [
+        {
+          "userId": "u-mohammad",
+          "userName": "Mohammad Attas",
+          "plan": "monthly",
+          "status": "active",
+          "subscribedAt": "2026-12-03T00:58:45.651Z"
+        },
+        {
+          "userId": "u-admin",
+          "userName": "Amr Lyon (Admin)",
+          "plan": "yearly",
+          "status": "active",
+          "subscribedAt": "2026-12-05T00:58:45.651Z"
+        }
+      ],
+      "reviews": [
+        {
+          "id": "rev-1",
+          "userId": "u-mohammad",
+          "userName": "Mohammad Attas",
+          "rating": 5,
+          "comment": "Smooth torque curve on uneven greenhouse grating.",
+          "createdAt": "2026-12-05T00:58:45.651Z"
+        }
+      ],
+      "adaptationContracts": [
+        {
+          "id": "ad-1",
+          "adapterDeveloperId": "u-mohammad",
+          "adapterDeveloperName": "Mohammad Attas",
+          "offerTerms": "Adapted for mobile greenhouse harvesting arms with 15% royalty share.",
+          "periodDays": 180,
+          "status": "accepted",
+          "createdAt": "2026-12-05T00:58:45.651Z"
+        }
+      ],
+      "createdAt": "2026-12-03T00:58:45.651Z"
+    },
+    {
+      "id": "fn-2",
+      "developerId": "u-mohammad",
+      "developerName": "Mohammad Attas",
+      "sector": "Generative Chat (Code / Web / App)",
+      "name": "SpecToSchema Compiler",
+      "description": "Converts natural engineering requirements into validated API contracts and hardware BOM schemas.",
+      "targetDevice": "Cloud Web / Desktop Workstation",
+      "codebase": "Node.js / TypeScript",
+      "demoVideoUrl": "",
+      "sourceCode": "export function generateSchemaSummary(spec: string) {\n  return { tokens: spec.split(/\\s+/).length, status: \"COMPILED_READY\" };\n}",
+      "sampleInput": "{ \"spec\": \"Modular greenhouse telemetry with Modbus sensor array\" }",
+      "monthlyPriceKaram": 15,
+      "yearlyPriceKaram": 150,
+      "trialDays": 3,
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "subscribers": [
+        {
+          "userId": "u-kenji",
+          "userName": "Kenji Sato",
+          "plan": "monthly",
+          "status": "trial",
+          "subscribedAt": "2026-12-06T00:58:45.651Z"
+        }
+      ],
+      "reviews": [],
+      "adaptationContracts": [],
+      "createdAt": "2026-12-05T00:58:45.651Z"
+    }
+  ],
+  "physicalGuides": [
+    {
+      "id": "pg-1",
+      "engineerId": "u-mohammad",
+      "engineerName": "Mohammad Attas",
+      "sector": "Agriculture Engineering Products",
+      "title": "Modular Solar-Assisted Precision Hydroponic Rack",
+      "description": "Two-tier anodized 3030 aluminum extrusion hydroponic unit with brass manifold valves, integrated full-spectrum LEDs, and 24V DC circulation pump.",
+      "imageUrl": "/src/assets/images/physical_engineering_guide_1796518233372.jpg",
+      "serviceLocations": [
+        "Dubai, UAE",
+        "Riyadh, Saudi Arabia",
+        "Remote Global Consulting"
+      ],
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "guidePrice": 35,
+      "productPrice": 680,
+      "hirePrice": 220,
+      "components": [
+        {
+          "id": "comp-1",
+          "name": "3030 Structural Frame & Brass Corner Brackets",
+          "dimensions": "1200mm × 600mm × 1400mm",
+          "imageUrl": "/src/assets/images/physical_engineering_guide_1796518233372.jpg",
+          "toolsNeeded": "M6 Hex Allen Key, Torque Driver (12 Nm), Measuring Tape, Mitre Saw",
+          "materialsNeeded": "8× 3030 T-Slot Extrusions, 16× Cast Brass Gusset Brackets, 32× M6 T-Nuts",
+          "componentPrice": 185,
+          "toolsPrice": 60,
+          "materialsPrice": 45,
+          "whereToBuy": "Al Quoz Industrial Supply / Misumi Global / Local Extrusion Mill",
+          "steps": [
+            {
+              "id": "ps-1",
+              "title": "Assemble Base Perimeter & Level Feet",
+              "instructions": "Join four horizontal 3030 bars using brass corner gussets. Torque M6 bolts to 10 Nm and verify 90-degree squareness across diagonals.",
+              "cautions": "Wear safety glasses and deburr cut aluminum edges before sliding T-nuts.",
+              "videoUrl": "",
+              "imageUrl": ""
+            },
+            {
+              "id": "ps-2",
+              "title": "Mount Brass Nutrient Manifold & 24V Submersible Pump",
+              "instructions": "Install compression fittings with PTFE tape on the brass manifold and pressure-test for 15 minutes with plain water before energizing LEDs.",
+              "cautions": "Keep 24V power supply mounted above splash level with IP65 junction box.",
+              "videoUrl": "",
+              "imageUrl": ""
+            }
+          ]
+        }
+      ],
+      "orders": [],
+      "createdAt": "2026-12-05T00:58:45.651Z"
+    }
+  ],
+  "gameQuests": [
+    {
+      "id": "gq-1",
+      "creatorId": "u-mohammad",
+      "creatorName": "Mohammad Attas",
+      "entityName": "Akrmna Desert Innovation Guild",
+      "pillar": 3,
+      "title": "Solar Micro-Grid Field Calibration Sprint",
+      "description": "Attending hands-on quest: calibrate two MPPT charge controllers and log hourly watt-hour curve.",
+      "visibility": "public_free",
+      "priceKaram": 0,
+      "reward": "18 Karam + 12 Hours Pillar 3 XP",
+      "attendanceMode": "attending",
+      "durationMinutes": 1,
+      "requiredRank": "Beginner",
+      "maxParticipants": 6,
+      "participants": [
+        {
+          "userId": "u-kenji",
+          "userName": "Kenji Sato",
+          "startedAt": "2026-12-05T00:58:45.651Z",
+          "completedAt": "2026-12-05T00:58:45.651Z",
+          "quizPassed": true
+        }
+      ],
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "country": "United Arab Emirates",
+      "city": "Dubai",
+      "district": "DIFC Innovation District",
+      "scheduleDate": "2026-12-06",
+      "videoUrl": "",
+      "imageUrl": "/src/assets/images/game_of_life_banner_1796518233255.jpg",
+      "documentUrl": "",
+      "linkUrl": "",
+      "quiz": [
+        {
+          "id": "gqq-1",
+          "question": "What does MPPT optimize in a solar photovoltaic array?",
+          "options": [
+            "Maximum Power Point voltage-current product",
+            "Battery acid color",
+            "Wind shear"
+          ],
+          "correctIndex": 0
+        }
+      ],
+      "votes": [
+        {
+          "userId": "u-kenji",
+          "sentiment": "good"
+        },
+        {
+          "userId": "u-admin",
+          "sentiment": "good"
+        }
+      ],
+      "hidden": false,
+      "takenDownForEdit": false,
+      "createdAt": "2026-12-06T00:58:45.651Z"
+    },
+    {
+      "id": "gq-2",
+      "creatorId": "u-layla",
+      "creatorName": "Dr. Layla Al-Mansoor",
+      "entityName": "Individual",
+      "pillar": 1,
+      "title": "Community First-Aid & Metabolic Literacy Workshop",
+      "description": "Online interactive seminar teaching rapid emergency triage and hydration metrics.",
+      "visibility": "public_paid",
+      "priceKaram": 10,
+      "reward": "25 Karam + 10 Hours Pillar 1 XP",
+      "attendanceMode": "online",
+      "durationMinutes": 1,
+      "requiredRank": "Beginner",
+      "maxParticipants": 20,
+      "participants": [],
+      "lat": 51.5074,
+      "lng": -0.1278,
+      "country": "United Kingdom",
+      "city": "London",
+      "district": "Westminster",
+      "scheduleDate": "2026-12-06",
+      "videoUrl": "",
+      "imageUrl": "",
+      "documentUrl": "",
+      "linkUrl": "",
+      "quiz": [
+        {
+          "id": "gqq-2",
+          "question": "Which step comes first in scene assessment during an emergency?",
+          "options": [
+            "Ensure personal and scene safety",
+            "Move the patient immediately",
+            "Skip calling emergency services"
+          ],
+          "correctIndex": 0
+        }
+      ],
+      "votes": [
+        {
+          "userId": "u-mohammad",
+          "sentiment": "good"
+        }
+      ],
+      "hidden": false,
+      "takenDownForEdit": false,
+      "createdAt": "2026-12-05T00:58:45.651Z"
+    }
+  ],
+  "gameChallenges": [],
+  "flagLeaderboards": [
+    {
+      "scope": "district",
+      "areaName": "DIFC Innovation District",
+      "holderId": "u-mohammad",
+      "holderName": "Mohammad Attas",
+      "sustainedTermsMonths": 4,
+      "lastChallengeAt": "2026-12-05T00:58:45.651Z",
+      "ratingScore": 98
+    },
+    {
+      "scope": "city",
+      "areaName": "Dubai",
+      "holderId": "u-mohammad",
+      "holderName": "Mohammad Attas",
+      "sustainedTermsMonths": 3,
+      "lastChallengeAt": "2026-12-05T00:58:45.651Z",
+      "ratingScore": 96
+    },
+    {
+      "scope": "country",
+      "areaName": "Saudi Arabia",
+      "holderId": "u-admin",
+      "holderName": "Amr Lyon (Admin)",
+      "sustainedTermsMonths": 11,
+      "lastChallengeAt": "2026-12-03T00:58:45.651Z",
+      "ratingScore": 99
+    },
+    {
+      "scope": "global",
+      "areaName": "Global Sovereign Flag",
+      "holderId": "u-admin",
+      "holderName": "Amr Lyon (Admin)",
+      "sustainedTermsMonths": 7,
+      "lastChallengeAt": "2026-12-03T00:58:45.651Z",
+      "ratingScore": 99
+    }
+  ],
+  "tournaments": [
+    {
+      "id": "trn-1",
+      "creatorId": "u-mohammad",
+      "creatorName": "Mohammad Attas",
+      "name": "Global Applied Robotics & Education Cup",
+      "pillar": 1,
+      "scope": "global",
+      "entryFeeKaram": 25,
+      "prizePoolKaram": 2200,
+      "maxParticipants": 100,
+      "arrangerIds": [
+        "u-mohammad",
+        "u-admin"
+      ],
+      "participantIds": [
+        "u-mohammad",
+        "u-kenji"
+      ],
+      "aiFeasibilityNotes": "100 entrants × 25 Karam = 2,500 Karam gross pool; 2,200 Karam prizes + 300 Karam logistics/platform reserve (feasible at >= 88 participants).",
+      "createdAt": "2026-12-05T00:58:45.651Z"
+    }
+  ],
+  "healthGuides": [
+    {
+      "id": "hg-1",
+      "doctorId": "u-layla",
+      "doctorName": "Dr. Layla Al-Mansoor",
+      "conditionName": "Essential Hypertension",
+      "symptomTags": [
+        "elevated blood pressure",
+        "morning headache",
+        "dizziness",
+        "hypertension"
+      ],
+      "lat": 51.5074,
+      "lng": -0.1278,
+      "steps": [
+        {
+          "id": "hgs-1",
+          "title": "Step 1: Standardized Home Blood Pressure Logging",
+          "guidance": "Measure blood pressure twice daily (morning prior to medication and evening) after 5 minutes of seated rest with arm supported at heart level.",
+          "videoUrl": "",
+          "imageUrl": "/src/assets/images/healthcare_editorial_1796518233575.jpg",
+          "documentUrl": "",
+          "linkUrl": "https://www.who.int/news-room/fact-sheets/detail/hypertension"
+        },
+        {
+          "id": "hgs-2",
+          "title": "Step 2: Sodium Reduction & Potassium Balance",
+          "guidance": "Limit dietary sodium under 2,000 mg/day, prioritize potassium-rich whole foods unless contraindicated by renal function, and engage in 150 minutes/week of moderate aerobic activity.",
+          "videoUrl": "",
+          "imageUrl": "",
+          "documentUrl": "",
+          "linkUrl": ""
+        }
+      ],
+      "votes": [
+        {
+          "doctorId": "u-layla",
+          "doctorName": "Dr. Layla Al-Mansoor",
+          "vote": "agree",
+          "votedAt": "2026-12-05T00:58:45.651Z"
+        },
+        {
+          "doctorId": "u-omar",
+          "doctorName": "Dr. Omar Hassan",
+          "vote": "agree",
+          "votedAt": "2026-12-06T00:58:45.651Z"
+        }
+      ],
+      "createdAt": "2026-12-05T00:58:45.651Z"
+    },
+    {
+      "id": "hg-2",
+      "doctorId": "u-omar",
+      "doctorName": "Dr. Omar Hassan",
+      "conditionName": "Acute Heat Exhaustion",
+      "symptomTags": [
+        "heavy sweating",
+        "weakness",
+        "heat exhaustion",
+        "nausea",
+        "dehydration"
+      ],
+      "lat": 30.0444,
+      "lng": 31.2357,
+      "steps": [
+        {
+          "id": "hgs-21",
+          "title": "Step 1: Rapid Shade & Oral Electrolyte Rehydration",
+          "guidance": "Move immediately to air-conditioned or shaded environment, loosen tight clothing, apply cool wet cloths, and sip electrolyte solution slowly.",
+          "videoUrl": "",
+          "imageUrl": "",
+          "documentUrl": "",
+          "linkUrl": ""
+        }
+      ],
+      "votes": [
+        {
+          "doctorId": "u-omar",
+          "doctorName": "Dr. Omar Hassan",
+          "vote": "agree",
+          "votedAt": "2026-12-06T00:58:45.651Z"
+        }
+      ],
+      "createdAt": "2026-12-06T00:58:45.651Z"
+    }
+  ],
+  "doctors": [
+    {
+      "id": "doc-1",
+      "userId": "u-layla",
+      "name": "Dr. Layla Al-Mansoor",
+      "specialties": [
+        "Internal Medicine",
+        "Preventive Cardiology"
+      ],
+      "linkedGuideIds": [
+        "hg-1"
+      ],
+      "slots": [
+        "Tomorrow 10:00 UTC",
+        "Tomorrow 14:30 UTC",
+        "Friday 09:00 UTC"
+      ],
+      "consultationPriceKaram": 40,
+      "governmentVerifiedFree": false,
+      "lat": 51.5074,
+      "lng": -0.1278,
+      "city": "London",
+      "country": "United Kingdom"
+    },
+    {
+      "id": "doc-2",
+      "userId": "u-omar",
+      "name": "Dr. Omar Hassan",
+      "specialties": [
+        "Cardiometabolic Care",
+        "Emergency Triage"
+      ],
+      "linkedGuideIds": [
+        "hg-2"
+      ],
+      "slots": [
+        "Today 17:00 UTC",
+        "Tomorrow 11:00 UTC"
+      ],
+      "consultationPriceKaram": 0,
+      "governmentVerifiedFree": true,
+      "lat": 30.0444,
+      "lng": 31.2357,
+      "city": "Cairo",
+      "country": "Egypt"
+    }
+  ],
+  "healthBookings": [
+    {
+      "id": "hb-1",
+      "doctorId": "doc-1",
+      "doctorName": "Dr. Layla Al-Mansoor",
+      "patientId": "u-mohammad",
+      "patientName": "Mohammad Attas",
+      "slot": "Tomorrow 10:00 UTC",
+      "mode": "chat",
+      "amountKaram": 40,
+      "status": "completed",
+      "outcomeNotes": "BP baseline 120/78 normal; continue daily hydration & 8k steps.",
+      "followUpDate": "2027-01-05",
+      "chatMessages": [
+        {
+          "id": "cm-1",
+          "senderName": "Dr. Layla Al-Mansoor",
+          "text": "Reviewed your 7-day BP log — readings are optimal.",
+          "timestamp": "2026-12-05T00:58:45.651Z"
+        }
+      ],
+      "createdAt": "2026-12-05T00:58:45.651Z"
+    }
+  ],
+  "reports": [],
+  "adminConfig": {
+    "primaryAdminEmail": "amrelyon@gmail.com",
+    "primaryAdminAbsent": false,
+    "actingPrimaryAdminId": null,
+    "delegatedAdminIds": [
+      "u-mohammad",
+      "u-layla"
+    ],
+    "delegationVotes": [],
+    "subscriptionPriceKaram": 60,
+    "aliradaPayAccount": "ALIRADA-AKRMNA-TREASURY-01",
+    "aliradaLink": "https://alirada.pay/akrmna-treasury",
+    "aliradaWidgetPlatformFeeCode": "<!-- Alirada Embedded JS SDK: Platform Fee P2P (60 Karam/yr) -->\n<div id=\"alirada-platform-fee-btn\" data-amount=\"60\" data-currency=\"KARAM\"></div>",
+    "aliradaWidgetUserP2PCode": "<!-- Alirada Embedded JS SDK: User-to-User Store P2P -->\n<div id=\"alirada-user-p2p-btn\" data-mode=\"p2p-store\"></div>",
+    "aliradaWidgetGameLogCode": "<!-- Alirada Embedded JS SDK: Game of Life Rewards & P2P Purchase -->\n<div id=\"alirada-game-reward-log-btn\" data-service=\"game-of-life\"></div>",
+    "aliradaListenerCode": "// Alirada Payment Listener Hook\nwindow.addEventListener(\"alirada:payment_confirmed\", (ev) => {\n  console.info(\"Alirada settlement verified:\", ev.detail);\n});"
+  }
+}
