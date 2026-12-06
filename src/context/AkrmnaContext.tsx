@@ -14,11 +14,15 @@ import {
 import {
   auth,
   db,
+  formatAuthError,
+  getRedirectResult,
   googleProvider,
   handleFirestoreError,
+  isFirebaseConfigured,
   onAuthStateChanged,
   OperationType,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type FirebaseUser,
 } from '../firebase.ts';
@@ -64,8 +68,10 @@ interface AkrmnaContextValue {
   setFocusedTarget: (target: MapFocusTarget | null) => void;
   navigateToTarget: (target: MapFocusTarget) => void;
   currentUser: UserProfile | null;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: () => Promise<boolean>;
   logout: () => Promise<void>;
+  authError: string | null;
+  clearAuthError: () => void;
   globalSearchQuery: string;
   setGlobalSearchQuery: (q: string) => void;
   userLocation: { lat: number; lng: number };
@@ -188,7 +194,8 @@ async function safeGetDocs<T>(q: ReturnType<typeof query>, path: string): Promis
     const snap = await getDocs(q);
     return snap.docs.map((d) => d.data() as T);
   } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, path);
+    console.error(`Firestore list warning (${path}):`, err);
+    return [];
   }
 }
 
@@ -213,6 +220,7 @@ export function AkrmnaProvider({ children }: { children: React.ReactNode }) {
     lng: 55.2708,
   });
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const currentUserRef = useRef<UserProfile | null>(null);
   const seededCollectionsRef = useRef(false);
@@ -334,76 +342,101 @@ export function AkrmnaProvider({ children }: { children: React.ReactNode }) {
 
       // Ensure signed-in Google user exists in users/{uid} & publicProfiles/{uid}
       let activePrivateMap: Record<string, Record<string, unknown>> = {};
-      if (fbUser && fbUser.emailVerified) {
-        const isPrimaryEmail =
-          fbUser.email?.toLowerCase() === configData.primaryAdminEmail.toLowerCase();
+      let guaranteedSignedInPub: Record<string, unknown> | null = null;
 
-        // Auto-seed showcase once if Primary Admin logs into fresh DB
+      if (fbUser && !fbUser.emailVerified) {
+        setAuthError('Your Google account email is not verified. Please sign in with a verified Google email.');
+        setCurrentUserId(null);
+      } else if (fbUser && fbUser.emailVerified) {
+        setAuthError(null);
+        const fbEmail = (fbUser.email || '').trim().toLowerCase();
+        const isPrimaryEmail = fbEmail === configData.primaryAdminEmail.trim().toLowerCase();
+
+        // Auto-seed showcase once if Primary Admin logs into fresh DB (non-blocking if partial failure)
         if (isPrimaryEmail && !seededCollectionsRef.current) {
-          await seedShowcaseToFirestore(false);
+          try {
+            await seedShowcaseToFirestore(false);
+          } catch (seedErr) {
+            console.warn('Showcase seed deferred:', seedErr);
+          }
         }
 
         const uid = fbUser.uid;
-        let privSnap;
+        let privSnap = null;
         try {
           privSnap = await getDoc(doc(db, 'users', uid));
         } catch (err) {
-          handleFirestoreError(err, OperationType.GET, `users/${uid}`);
+          console.error(`Firestore GET users/${uid} failed:`, err);
         }
 
-        let pubSnap;
+        let pubSnap = null;
         try {
           pubSnap = await getDoc(doc(db, 'publicProfiles', uid));
         } catch (err) {
-          handleFirestoreError(err, OperationType.GET, `publicProfiles/${uid}`);
+          console.error(`Firestore GET publicProfiles/${uid} failed:`, err);
         }
 
-        if (!privSnap.exists() || !pubSnap.exists()) {
-          const nowIso = new Date().toISOString();
-          const newUserProfile: UserProfile = {
-            id: uid,
-            membershipNumber: `AKR-${Math.floor(5000 + Math.random() * 4999)}`,
-            name: fbUser.displayName || fbUser.email?.split('@')[0] || 'Akrmna Member',
-            email: fbUser.email || '',
-            avatarUrl: fbUser.photoURL || '',
-            country: 'Global',
-            city: 'Dubai',
-            lat: 25.2048,
-            lng: 55.2708,
-            bio: 'Akrmna Global Member',
-            resume: '',
-            personalBranding: '',
-            introVideoUrl: '',
-            contactInfo: fbUser.email || '',
-            socialLinks: [],
-            aliradaUid: '', // Mandatory: user signs in to Alirada and enters their own UID
-            role: isPrimaryEmail ? 'primary_admin' : 'user',
-            status: 'active',
-            frozenUntil: null,
-            trialStartedAt: nowIso,
-            subscriptionExpiresAt: null,
-            freeGrantFrom: null,
-            freeGrantTo: null,
-            isDoctor: false,
-            isDeveloper: false,
-            isPhysicalEngineer: false,
-            pillarHours: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 },
-            savedHealthGuideIds: [],
-            healthVitals: [],
-            storeItems: [],
-            storeOrders: [],
-            lastPaymentTxId: null,
-          };
-          const { privateDoc, publicDoc } = splitUserProfile(newUserProfile);
+        const nowIso = new Date().toISOString();
+        const fallbackProfile: UserProfile = {
+          id: uid,
+          membershipNumber: isPrimaryEmail ? 'AKR-0001' : `AKR-${Math.floor(5000 + Math.random() * 4999)}`,
+          name: fbUser.displayName || fbUser.email?.split('@')[0] || 'Akrmna Member',
+          email: fbUser.email || '',
+          avatarUrl: fbUser.photoURL || '',
+          country: 'Global',
+          city: 'Dubai',
+          lat: 25.2048,
+          lng: 55.2708,
+          bio: isPrimaryEmail ? 'Primary Architect & Administrator of Akrmna — Unbound Parameters.' : 'Akrmna Global Member',
+          resume: '',
+          personalBranding: '',
+          introVideoUrl: '',
+          contactInfo: fbUser.email || '',
+          socialLinks: [],
+          aliradaUid: '',
+          role: isPrimaryEmail ? 'primary_admin' : 'user',
+          status: 'active',
+          frozenUntil: null,
+          trialStartedAt: nowIso,
+          subscriptionExpiresAt: isPrimaryEmail ? new Date(Date.now() + 365 * 86400 * 1000).toISOString() : null,
+          freeGrantFrom: null,
+          freeGrantTo: null,
+          isDoctor: false,
+          isDeveloper: false,
+          isPhysicalEngineer: false,
+          pillarHours: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 },
+          savedHealthGuideIds: [],
+          healthVitals: [],
+          storeItems: [],
+          storeOrders: [],
+          lastPaymentTxId: null,
+        };
+        const { privateDoc: fallbackPriv, publicDoc: fallbackPub } = splitUserProfile(fallbackProfile);
+
+        if (!privSnap?.exists() || !pubSnap?.exists()) {
           try {
-            if (!privSnap.exists()) await setDoc(doc(db, 'users', uid), privateDoc);
-            if (!pubSnap.exists()) await setDoc(doc(db, 'publicProfiles', uid), publicDoc);
+            if (!privSnap?.exists()) await setDoc(doc(db, 'users', uid), fallbackPriv);
+            if (!pubSnap?.exists()) await setDoc(doc(db, 'publicProfiles', uid), fallbackPub);
           } catch (err) {
-            handleFirestoreError(err, OperationType.CREATE, `users/${uid}`);
+            console.error(`Firestore CREATE profile users/${uid} failed:`, err);
+            setAuthError(
+              err instanceof Error
+                ? `Signed in with Google, but Firestore profile creation was blocked: ${err.message}`
+                : 'Signed in with Google, but Firestore profile creation failed.'
+            );
           }
-          activePrivateMap[uid] = privateDoc;
+          activePrivateMap[uid] = privSnap?.exists() ? (privSnap.data() as Record<string, unknown>) : fallbackPriv;
+          guaranteedSignedInPub = pubSnap?.exists() ? (pubSnap.data() as Record<string, unknown>) : fallbackPub;
         } else {
-          activePrivateMap[uid] = privSnap.data() as Record<string, unknown>;
+          const existingPriv = privSnap.data() as Record<string, unknown>;
+          if (isPrimaryEmail && existingPriv.role !== 'primary_admin') {
+            const repairedPriv = { ...existingPriv, role: 'primary_admin', updatedAt: nowIso };
+            await setDoc(doc(db, 'users', uid), repairedPriv).catch(() => undefined);
+            activePrivateMap[uid] = repairedPriv;
+          } else {
+            activePrivateMap[uid] = existingPriv;
+          }
+          guaranteedSignedInPub = pubSnap.data() as Record<string, unknown>;
         }
         setCurrentUserId(uid);
       } else {
@@ -413,7 +446,7 @@ export function AkrmnaProvider({ children }: { children: React.ReactNode }) {
       const uid = fbUser?.emailVerified ? fbUser.uid : null;
       const isPrimaryUser =
         Boolean(fbUser?.emailVerified) &&
-        fbUser?.email?.toLowerCase() === configData.primaryAdminEmail.toLowerCase();
+        (fbUser?.email || '').trim().toLowerCase() === configData.primaryAdminEmail.trim().toLowerCase();
       const myPriv = uid ? activePrivateMap[uid] : undefined;
       const isActingAdmin =
         Boolean(uid) &&
@@ -427,6 +460,9 @@ export function AkrmnaProvider({ children }: { children: React.ReactNode }) {
         query(collection(db, 'publicProfiles'), where('status', '!=', 'blocked'), limit(100)),
         'publicProfiles'
       );
+      if (guaranteedSignedInPub && !pubProfiles.some((p) => String(p.id) === String(guaranteedSignedInPub!.id))) {
+        pubProfiles.unshift(guaranteedSignedInPub);
+      }
 
       if (viewerIsAdmin && uid) {
         const allPriv = await safeGetDocs<Record<string, unknown>>(
@@ -605,6 +641,11 @@ export function AkrmnaProvider({ children }: { children: React.ReactNode }) {
   }, [seedShowcaseToFirestore]);
 
   useEffect(() => {
+    void getRedirectResult(auth).catch((err) => {
+      const msg = formatAuthError(err);
+      setAuthError(msg);
+      setBannerMessage(msg);
+    });
     const unsub = onAuthStateChanged(auth, (fbUser) => {
       setFirebaseUser(fbUser);
       setAuthReady(true);
@@ -770,19 +811,56 @@ export function AkrmnaProvider({ children }: { children: React.ReactNode }) {
     setTheme((t) => (t === 'light' ? 'dark' : 'light'));
   }, []);
 
-  const loginWithGoogle = useCallback(async () => {
+  const clearAuthError = useCallback(() => {
+    setAuthError(null);
+  }, []);
+
+  const loginWithGoogle = useCallback(async (): Promise<boolean> => {
+    setAuthError(null);
+    if (!isFirebaseConfigured) {
+      const msg = 'Firebase is not configured in this build. Set VITE_FIREBASE_* secrets and redeploy.';
+      setAuthError(msg);
+      setBannerMessage(msg);
+      return false;
+    }
     try {
       const cred = await signInWithPopup(auth, googleProvider);
       setBannerMessage(`Signed in with Google as ${cred.user.displayName || cred.user.email}.`);
+      return true;
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
+      const code = typeof err === 'object' && err && 'code' in err ? String((err as { code?: unknown }).code) : '';
+      const inIframe = (() => {
+        try {
+          return window.self !== window.top;
+        } catch {
+          return true;
+        }
+      })();
+      if (
+        !inIframe &&
+        (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return true;
+        } catch (redirErr) {
+          const msg = formatAuthError(redirErr);
+          setAuthError(msg);
+          setBannerMessage(msg);
+          return false;
+        }
+      }
+      const msg = formatAuthError(err);
+      setAuthError(msg);
       setBannerMessage(msg);
+      return false;
     }
   }, []);
 
   const logout = useCallback(async () => {
     await signOut(auth);
     setCurrentUserId(null);
+    setAuthError(null);
     setBannerMessage('Signed out safely.');
   }, []);
 
@@ -1044,6 +1122,8 @@ export function AkrmnaProvider({ children }: { children: React.ReactNode }) {
         currentUser,
         loginWithGoogle,
         logout,
+        authError,
+        clearAuthError,
         globalSearchQuery,
         setGlobalSearchQuery,
         userLocation,

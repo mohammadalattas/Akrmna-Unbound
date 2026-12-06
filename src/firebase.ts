@@ -1,8 +1,10 @@
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   onAuthStateChanged,
   type User,
@@ -37,13 +39,41 @@ const firebaseConfig = {
 const firestoreDatabaseId =
   import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || localConfig.firestoreDatabaseId || '(default)';
 
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.authDomain
+);
+
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export { signInWithPopup, signOut, onAuthStateChanged };
+export function formatAuthError(err: unknown): string {
+  const code = typeof err === 'object' && err && 'code' in err ? String((err as { code?: unknown }).code) : '';
+  const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+
+  switch (code) {
+    case 'auth/unauthorized-domain':
+      return `Domain "${host}" is not authorized in Firebase Authentication. Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains.`;
+    case 'auth/invalid-api-key':
+      return 'Firebase API key is missing or invalid in this build. Set VITE_FIREBASE_* secrets in GitHub/environment and rebuild.';
+    case 'auth/operation-not-allowed':
+      return 'Google Sign-In is disabled in Firebase Console → Authentication → Sign-in method.';
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the Google Sign-In popup. Please allow popups for this site or open in a standalone tab.';
+    case 'auth/popup-closed-by-user':
+      return 'Google Sign-In popup was closed before finishing authentication.';
+    case 'auth/cancelled-popup-request':
+      return 'Previous sign-in request was cancelled. Please click Continue with Google again.';
+    case 'auth/network-request-failed':
+      return 'Network error contacting Google Authentication. Check your connection and try again.';
+    default:
+      return err instanceof Error ? err.message : 'Google Sign-In failed.';
+  }
+}
+
+export { signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged };
 export type { User as FirebaseUser };
 
 export enum OperationType {

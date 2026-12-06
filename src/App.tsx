@@ -57,6 +57,8 @@ function AkrmnaShell() {
     currentUser,
     loginWithGoogle,
     logout,
+    authError,
+    clearAuthError,
     globalSearchQuery,
     setGlobalSearchQuery,
     bannerMessage,
@@ -84,8 +86,10 @@ function AkrmnaShell() {
   const handleGoogleSignIn = async () => {
     setAuthPending(true);
     try {
-      await loginWithGoogle();
-      setLoginModalOpen(false);
+      const ok = await loginWithGoogle();
+      if (ok) {
+        setLoginModalOpen(false);
+      }
     } finally {
       setAuthPending(false);
     }
@@ -201,12 +205,14 @@ function AkrmnaShell() {
           ) : (
             <button
               type="button"
-              onClick={() => setLoginModalOpen(true)}
-              disabled={!authReady}
-              className="akrmna-gold-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              onClick={() => {
+                clearAuthError();
+                setLoginModalOpen(true);
+              }}
+              className="akrmna-gold-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>Google Login</span>
+              <span>{authReady ? 'Google Login' : 'Sign In'}</span>
             </button>
           )}
         </div>
@@ -411,6 +417,12 @@ function AkrmnaShell() {
                 After signing in, obtain your Alirada Universal ID (UID) from Alirada and save it in your Profile to enable P2P and fee payments.
               </p>
             </div>
+
+            {authError && (
+              <div className="rounded-xl border border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300 px-3.5 py-2.5 text-xs font-medium">
+                {authError}
+              </div>
+            )}
 
             <button
               type="button"
