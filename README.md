@@ -31,17 +31,17 @@ Unified global platform for Networking, Education, Technology Infrastructure, Ga
 ## Scripts
 
 ```bash
-# Install dependencies
-npm install
+# Install dependencies (uses bun.lock)
+bun install
 
 # Run development server (Express + Vite middleware on port 3000)
-npm run dev
+bun run dev
 
 # Type-check TypeScript
-npm run lint
+bun run lint
 
 # Build client production bundle into dist/
-npm run build
+bun run build
 
 # Start production server (serves dist/ and /api/* on port 3000)
 NODE_ENV=production npm start
